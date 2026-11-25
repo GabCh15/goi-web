@@ -1,0 +1,144 @@
+---
+/**
+ * Cabecera de la home: franja informativa oscura + cabecera fija.
+ *
+ * Réplica de la composición de referencia del cliente (barra informativa sobre
+ * cabecera pegajosa), con los datos que el sitio SÍ tiene:
+ *
+ * - La franja oscura es `--color-field-deep` `#1F4A53` con blanco (9.71:1), así
+ *   que admite texto de cuerpo a cualquier tamaño. Lleva la dirección y el
+ *   teléfono, y nada más: `clinic.hours` es `null` (horario no confirmado), así
+ *   que aquí NO hay horario ni «abierto ahora».
+ * - La referencia pone dos líneas de teléfono (fijo + WhatsApp). `clinic.phone`
+ *   es la única que existe en `src/data/clinic.ts` y el WhatsApp está sin
+ *   confirmar (`clinic.whatsapp` es `null`): se publica solo la que hay. No se
+ *   escribe ningún número a mano.
+ * - La cabecera es pegajosa (`sticky top-0`): la franja se va con el scroll y la
+ *   cabecera se queda arriba, como en la referencia.
+ *
+ * Navegación: dos enlaces de página con URL real y dos saltos internos. El
+ * menú móvil es un `<details>` nativo: sin JavaScript y sin trampa de teclado.
+ */
+import BrandMark from './BrandMark.astro';
+import { clinic } from '../data/clinic';
+
+const tel = `tel:${clinic.phoneTel}`;
+
+/** Enlaces a páginas del sitio (rutas del inventario, no anclas). */
+const pageLinks = [
+  { label: 'La clínica', href: '/clinica-dental-ciudad-real/' },
+  { label: 'Quién te atiende', href: `/equipo/${clinic.doctor.slug}/` },
+  { label: 'Zonas', href: '/zonas/' },
+  { label: 'Contacto', href: '/contacto/' },
+];
+
+/** Saltos dentro de la propia home. */
+const anchors = [
+  { label: 'Tratamientos', href: '#tratamientos' },
+  { label: 'Reseñas', href: '#resenas' },
+  { label: 'Dónde estamos', href: '#donde-estamos' },
+];
+---
+
+<div class="bg-field-deep text-field-text">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-1 px-6 py-2 text-[0.8125rem] sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+  >
+    <p class="flex flex-wrap items-center gap-x-2">
+      <span aria-hidden="true" class="inline-block h-1.5 w-1.5 rounded-full bg-field"></span>
+      <span>{clinic.address.street} · {clinic.address.city}</span>
+    </p>
+    <p>
+      <a
+        href={tel}
+        class="font-semibold underline decoration-field decoration-2 underline-offset-4 hover:decoration-paper"
+      >
+        {clinic.phone}
+      </a>
+    </p>
+  </div>
+</div>
+
+<header
+  class="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80"
+>
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
+    <BrandMark variant="ink" size="sm" />
+
+    <nav aria-label="Secciones y páginas" class="hidden items-center gap-6 lg:flex">
+      <ul class="flex items-center gap-5 text-sm">
+        {
+          anchors.map((link) => (
+            <li>
+              <a href={link.href} class="text-ink hover:text-link hover:underline">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          pageLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-ink hover:text-link hover:underline">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        href="#cita"
+        class="inline-flex items-center rounded-button bg-field-deep px-4 py-2 font-display text-sm font-bold text-field-text transition hover:bg-ink"
+      >
+        Pedir cita
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2 lg:hidden">
+      <a
+        href={tel}
+        class="inline-flex items-center rounded-button bg-field-deep px-3 py-2 font-display text-sm font-bold text-field-text"
+      >
+        Llamar
+      </a>
+      <details class="menu">
+        <summary
+          class="inline-flex cursor-pointer items-center rounded-button border border-line px-3 py-2 font-display text-sm font-bold text-ink"
+        >
+          Menú
+        </summary>
+        <div class="absolute inset-x-0 top-full border-b border-line bg-paper px-6 py-4 shadow-lg">
+          <nav aria-label="Secciones y páginas (móvil)">
+            <ul class="flex flex-col gap-3 text-base">
+              {
+                [...anchors, ...pageLinks].map((link) => (
+                  <li>
+                    <a href={link.href} class="text-ink hover:text-link">
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+              <li>
+                <a href="#cita" class="font-semibold text-link">
+                  Pedir cita
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* El triángulo nativo del `<summary>` estorba en el botón «Menú». */
+  .menu > summary {
+    list-style: none;
+  }
+
+  .menu > summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

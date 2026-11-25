@@ -1,0 +1,106 @@
+---
+/**
+ * Reseñas de Google: tres citas textuales y la nota media.
+ *
+ * Lo que NO hay aquí, y es deliberado:
+ * - ni recuento de reseñas («+320») ni fechas: el número no está verificado;
+ * - ni apellidos: las reseñas se publican con la inicial que ya aparece en la
+ *   ficha de Google;
+ * - ni enlace a la ficha: `clinic.sameAs` es `null`, así que no hay URL de
+ *   perfil verificada a la que apuntar. Cuando la haya, se añade en
+ *   `src/data/clinic.ts` y este bloque la recoge.
+ *
+ * Las tres frases son exactamente las que la clínica cita en su propia web.
+ * No se reescriben, no se recortan y no se les añade valoración individual.
+ *
+ * Contraste: las tarjetas van sobre papel, con texto en `--color-ink` (9.71:1) y
+ * secundario en `--color-muted` (5.64:1). Las estrellas son decoración
+ * (`aria-hidden`), así que su azul no carga información: la nota se lee en
+ * texto, «5,0 en Google».
+ */
+const reviews = [
+  {
+    quote:
+      'Estoy muy contenta con la atención recibida. Grandes profesionales, además de ' +
+      'ofrecer un trato muy cercano y agradable.',
+    author: 'Helena D.',
+  },
+  {
+    quote:
+      'La mejor clínica del mundo. Me atienden súper bien, llevo ortodoncia invisible y me ' +
+      'consienten mucho.',
+    author: 'Andrés M.',
+  },
+  {
+    quote:
+      'Todo el equipo de la clínica me ha hecho sentir muy bien. El resultado ha sido ' +
+      'espectacular.',
+    author: 'Manuel C.',
+  },
+];
+---
+
+<section
+  id="resenas"
+  aria-labelledby="resenas-titulo"
+  class="scroll-mt-24 border-y border-line bg-tint"
+>
+  <div class="mx-auto max-w-6xl px-6 py-16 min-[901px]:py-20">
+    <div
+      class="flex flex-col gap-6 min-[901px]:flex-row min-[901px]:items-end min-[901px]:justify-between"
+    >
+      <div>
+        <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+          Lo que dicen quienes ya han venido
+        </p>
+        <h2
+          id="resenas-titulo"
+          class="mt-2 font-display text-[2.5rem] leading-[1.05] tracking-[-0.032em] text-ink"
+        >
+          Reseñas
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-3 rounded-card border border-line bg-paper px-5 py-3">
+        <span class="flex gap-0.5 text-accent">
+          {
+            Array.from({ length: 5 }).map(() => (
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 fill-current">
+                <path d="M10 1.6l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
+              </svg>
+            ))
+          }
+        </span>
+        <p class="font-display text-lg font-bold text-ink">
+          5,0 <span class="font-body text-sm font-normal text-muted">en Google</span>
+        </p>
+      </div>
+    </div>
+
+    <ul class="mt-10 grid gap-4 min-[681px]:grid-cols-2 min-[901px]:grid-cols-3">
+      {
+        reviews.map((review) => (
+          <li class="flex h-full flex-col rounded-card border border-line bg-paper p-6">
+            <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+              Reseña de Google
+            </p>
+            <figure class="mt-4 flex h-full flex-col">
+              <blockquote class="text-ink">
+                <p>{review.quote}</p>
+              </blockquote>
+              <figcaption class="mt-auto pt-5 font-display text-sm font-semibold text-muted">
+                {review.author}
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-6 max-w-[60ch] text-sm text-muted">
+      Estas tres reseñas son las que la clínica cita en su propia web, tal como las
+      publicaron sus autores en Google. No publicamos un recuento porque no lo tenemos
+      verificado.
+    </p>
+  </div>
+</section>

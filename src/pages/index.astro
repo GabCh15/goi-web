@@ -1,40 +1,55 @@
 ---
 /**
- * Home del sitio: la página de marca y la puerta de los cuatro silos.
+ * Home del sitio: la página de marca y la puerta de los siete silos.
  *
- * Composición «Galería» (`design/goi-seo/25-galeria.html`), aprobada como
- * dibujo: hero partido —texto a la izquierda, foto del equipo a la derecha, a
- * sangre por el borde derecho—, comparativa «antes y después» y los cuatro
- * tratamientos en filas horizontales. Cierra con el NAP y la banda de CTA, como
- * el resto de páginas transversales.
+ * Composición: se replica la ESTRUCTURA y el lenguaje visual de la referencia
+ * en HTML crudo que dio el cliente —franja informativa oscura y cabecera
+ * pegajosa, hero con badge de valoración y titular a dos tonos, tarjetas
+ * flotantes sobre la foto, cuatro tarjetas de filosofía, rejilla de tratamientos
+ * con filtros y ficha, bloque del doctor sobre panel oscuro, galería antes y
+ * después, reseñas, formulario de cita y pie a cuatro columnas— con el
+ * contenido verificado del sitio y sus tokens.
+ *
+ * Lo que la referencia traía y aquí NO está, porque no es cierto o no está
+ * verificado: sedación consciente, «+24 años», titulaciones del doctor,
+ * «+320 reseñas», horario por días, equipamiento (CBCT, escáner, CAD-CAM),
+ * fotografías de stock y un carrusel de instalaciones. Tampoco hay modales
+ * legales: el pie enlaza a `/aviso-legal/`, `/privacidad/` y `/cookies/`.
+ *
+ * Desviaciones de composición, todas por falta de material verificado:
+ * - La franja superior pedía dos teléfonos y un horario: solo hay un teléfono
+ *   (`clinic.phone`) y `clinic.hours` es `null`, así que no hay tabla.
+ * - El carrusel de instalaciones se cae (no hay fotos de la clínica) y su lugar
+ *   lo ocupa el bloque de galería con la pareja antes/después, que son las dos
+ *   únicas fotografías clínicas que existen.
+ * - El botón flotante de WhatsApp es un botón de LLAMADA: `clinic.whatsapp` es
+ *   `null`. El mismo motivo convierte el envío del formulario en un `tel:`.
+ * - El pie de la referencia se sustituye por uno de cuatro columnas con las
+ *   mismas rutas: `SiteFooter` es un bloque único pensado para las páginas
+ *   transversales y no admite esa rejilla; el resto del sitio lo sigue usando.
  *
  * Regla de la banda (`design/system.md` §6): blanco sobre `--color-field`
- * `#0E93A6` mide 3.66:1 y solo pasa como TEXTO GRANDE. El hero NO es una banda:
- * vive sobre papel, así que el `<h1>` va en `--color-ink` y el párrafo en
- * `--color-muted`. El botón primario se rellena con `--color-field-deep`
- * `#1F4A53` y etiqueta blanca (9.71:1), legal a cualquier talla; el secundario
- * se queda en contorno sobre papel. `BrandMark` usa la variante `ink`: la
- * `paper` es para la banda azul, y aquí el fondo es blanco.
+ * `#0E93A6` mide 3.66:1 y solo pasa como TEXTO GRANDE (24px, o 18.66px en
+ * negrita). La banda de cita lleva solo el `<h2>` (28/40px) y una línea a
+ * 19px/700; todo lo demás vive dentro de la tarjeta blanca. El titular a dos
+ * tonos usa `--color-ink` y `--color-accent`: el azul medio aparece como letra
+ * solo a 44px o más, que es talla de texto grande.
  *
- * Desviación del dibujo, ya documentada en `TreatmentRows.astro`: las filas de
- * tratamiento no repiten miniatura. La clínica solo tiene dos fotografías
- * clínicas y usarlas cuatro veces abarataría las filas y la galería.
- *
- * Datos: todo sale de `src/data/clinic.ts`. No hay horarios, coordenadas, email
- * ni NIF verificados, así que no se mencionan en ningún sitio.
- *
- * JSON-LD: `Dentist` mediante la fábrica de `src/lib/seo.ts`, que define el nodo
- * `/#dentist`. Es el único lugar que lo define; las demás páginas solo lo
- * referencian por `@id`.
+ * Datos: todo sale de `src/data/clinic.ts` y del contenido de los silos. Los
+ * campos `null` (horario, WhatsApp, email, NIF, mismo que `sameAs`) no se
+ * renderizan. JSON-LD: `Dentist` mediante la fábrica de `src/lib/seo.ts`, que
+ * define el nodo `/#dentist`.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BrandMark from '../components/BrandMark.astro';
-import CtaBand from '../components/CtaBand.astro';
+import TreatmentGrid from '../components/TreatmentGrid.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
 import GalleryPair from '../components/GalleryPair.astro';
 import NapBlock from '../components/NapBlock.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import TreatmentRows from '../components/TreatmentRows.astro';
+import ReviewCards from '../components/ReviewCards.astro';
+import TopBar from '../components/TopBar.astro';
+import BrandMark from '../components/BrandMark.astro';
 import { clinic } from '../data/clinic';
+import { servicePath } from '../lib/routes';
 import { generateDentistSchema } from '../lib/seo';
 
 const site = Astro.site;
@@ -48,11 +63,12 @@ const description =
   `Clínica dental en ${clinic.address.city} con una sola sede, en ${clinic.address.street}. ` +
   `Contenido revisado por ${clinic.doctor.name}. Sin prisas, sin juicios.`;
 
+const tel = `tel:${clinic.phoneTel}`;
+
 /**
  * Foto del equipo en la consulta. Las medidas son las del fichero
- * (`public/img/equipo-goi.webp`, 1448×1086): el WebP no se re-encodea ni se
- * reescala, así que `width`/`height` reservan la caja real y el hero no salta al
- * cargar.
+ * (`public/img/equipo-goi.webp`, 1448×1086): no se re-encodea, así que
+ * `width`/`height` reservan la caja real y el hero no salta al cargar.
  */
 const heroPhoto = {
   src: '/img/equipo-goi.webp',
@@ -63,6 +79,63 @@ const heroPhoto = {
     'sonriendo en la consulta; detrás se ven una radiografía panorámica y el equipo dental.',
 };
 
+/**
+ * Las cuatro tarjetas de filosofía. Todas dicen algo que el sitio ya sostiene
+ * en otro sitio (página de la clínica, ficha del doctor) o un dato de la
+ * clínica; ninguna promete resultado ni acredita formación.
+ */
+const philosophy = [
+  {
+    title: 'Escuchamos antes de mirar',
+    text:
+      'Contar qué te pasa y desde cuándo es la mitad de la historia. La otra mitad sale de ' +
+      'explorar; por teléfono no se ve nada y no damos un diagnóstico a ciegas.',
+  },
+  {
+    title: 'El diagnóstico va antes del presupuesto',
+    text:
+      'No damos precio de un tratamiento sin explorar y, si hace falta, pedir pruebas. Un ' +
+      'presupuesto que no se apoya en nada luego cambia, y ese cambio se paga en confianza.',
+  },
+  {
+    title: 'El contenido lo firma un dentista',
+    text:
+      'Cada página de tratamiento de este sitio indica que la revisa un profesional. Si algo ' +
+      'no está indicado en tu caso, te lo decimos en la consulta.',
+  },
+  {
+    title: 'Más de diez años en Ciudad Real',
+    text:
+      `Una sola sede, en ${clinic.address.street}, y el mismo teléfono para todo: cita, dudas ` +
+      'y urgencias. Sin delegaciones que se anuncien con nuestro nombre.',
+  },
+];
+
+/** Enlaces del pie: los siete silos, en el orden de la página. */
+const footerTreatments = [
+  { label: 'Implantes dentales', href: servicePath('implantes-dentales') },
+  { label: 'Prótesis dentales', href: servicePath('protesis-dentales') },
+  { label: 'Falta de dientes', href: servicePath('falta-de-dientes') },
+  { label: 'Estética dental', href: servicePath('estetica-dental') },
+  { label: 'Ortodoncia', href: servicePath('ortodoncia') },
+  { label: 'Alineadores invisibles', href: servicePath('alineadores-invisibles') },
+  { label: 'Tratamiento de encías', href: servicePath('tratamiento-encias') },
+  { label: 'Odontopediatría', href: servicePath('odontopediatria') },
+];
+
+const footerClinic = [
+  { label: 'La clínica en Ciudad Real', href: '/clinica-dental-ciudad-real/' },
+  { label: 'Quién te atiende', href: `/equipo/${clinic.doctor.slug}/` },
+  { label: 'Zonas a las que servimos', href: '/zonas/' },
+  { label: 'Contacto', href: '/contacto/' },
+];
+
+const footerLegal = [
+  { label: 'Aviso legal', href: '/aviso-legal/' },
+  { label: 'Política de privacidad', href: '/privacidad/' },
+  { label: 'Política de cookies', href: '/cookies/' },
+];
+
 const jsonLd = [generateDentistSchema(site.href)];
 ---
 
@@ -72,73 +145,409 @@ const jsonLd = [generateDentistSchema(site.href)];
   canonical={canonicalUrl}
   jsonLd={jsonLd}
 >
-  <!--
-    Hero partido: dos columnas a sangre. La foto ocupa el alto del hero y llega
-    al borde derecho del viewport; en ≤900px las columnas se apilan (texto
-    arriba, foto abajo, a ancho completo).
-  -->
-  <header class="grid bg-paper min-[901px]:min-h-[36rem] min-[901px]:grid-cols-2">
-    <div
-      class="flex flex-col px-6 pt-8 pb-10 sm:px-10 min-[901px]:pt-12 min-[901px]:pr-12 min-[901px]:pb-12 min-[901px]:pl-16"
-    >
-      <BrandMark variant="ink" />
-
-      <h1
-        class="mt-10 max-w-[16ch] font-display text-[2.5rem] leading-[1.05] tracking-[-0.038em] text-ink sm:text-5xl min-[901px]:mt-16 min-[901px]:text-[3.5rem]"
-      >
-        Clínica dental en {clinic.address.city}
-      </h1>
-
-      <p class="mt-5 max-w-[46ch] text-muted">
-        Sin prisas. Sin juicios. Con criterio. Una sola sede en {clinic.address.city}: te
-        explicamos qué te pasa, qué se puede hacer y qué no antes de proponerte nada.
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a
-          href="/contacto/"
-          class="inline-flex items-center rounded-button border border-field-deep bg-field-deep px-5 py-3 font-display text-[1.1875rem] font-bold text-field-text transition hover:border-ink hover:bg-ink"
-        >
-          Pedir una valoración
-        </a>
-        <a
-          href={`tel:${clinic.phoneTel}`}
-          class="inline-flex items-center rounded-button border border-field-deep px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
-        >
-          Llamar al {clinic.phone}
-        </a>
-      </div>
-
-      <p
-        class="mt-auto pt-10 font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase"
-      >
-        {clinic.name} · {clinic.address.street}
-      </p>
-    </div>
-
-    <figure class="m-0 min-w-0 min-[901px]:h-full">
-      <img
-        src={heroPhoto.src}
-        width={heroPhoto.width}
-        height={heroPhoto.height}
-        alt={heroPhoto.alt}
-        class="block h-full w-full object-cover object-[center_30%]"
-      />
-    </figure>
-  </header>
+  <TopBar />
 
   <main>
-    <GalleryPair />
-    <TreatmentRows />
+    <!--
+      Hero: badge de valoración, titular a dos tonos y foto con dos tarjetas
+      flotantes. En ≤1023px las tarjetas bajan al flujo, debajo de la foto, para
+      que no tapen la cara de nadie ni se salgan del viewport a 360px.
+    -->
+    <section aria-labelledby="hero-titulo" class="relative overflow-hidden bg-paper">
+      <div
+        class="mx-auto grid max-w-6xl gap-10 px-6 pt-10 pb-16 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:pt-16 lg:pb-24"
+      >
+        <div>
+          <p
+            class="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-1.5"
+          >
+            <span class="flex gap-0.5 text-accent">
+              {
+                Array.from({ length: 5 }).map(() => (
+                  <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 fill-current">
+                    <path d="M10 1.6l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />
+                  </svg>
+                ))
+              }
+            </span>
+            <span class="font-display text-sm font-bold text-ink">
+              <span class="sr-only">Valoración media: </span>5,0
+              <span class="font-body font-normal text-muted">en Google</span>
+            </span>
+          </p>
+
+          <h1
+            id="hero-titulo"
+            class="mt-6 font-display text-[2.75rem] leading-[0.98] font-bold tracking-[-0.04em] sm:text-[3.5rem] lg:text-[4.25rem]"
+          >
+            <span class="block text-ink">Clínica dental en {clinic.address.city}</span>
+            <span class="mt-2 block text-accent">sin prisas y sin juicios.</span>
+          </h1>
+
+          <p class="mt-6 max-w-[46ch] text-lg text-muted">
+            Una sola sede en {clinic.address.city}: te explicamos qué te pasa, qué se puede
+            hacer y qué no antes de proponerte nada. Con criterio, y con el tiempo que haga
+            falta.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#cita"
+              class="inline-flex items-center rounded-button bg-field-deep px-6 py-3.5 font-display text-[1.1875rem] font-bold text-field-text transition hover:bg-ink"
+            >
+              Pedir una valoración
+            </a>
+            <a
+              href={tel}
+              class="inline-flex items-center rounded-button border border-field-deep px-6 py-3.5 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
+            >
+              Llamar al {clinic.phone}
+            </a>
+          </div>
+
+          <p
+            class="mt-8 font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase"
+          >
+            {clinic.name} · {clinic.address.street}, {clinic.address.city}
+          </p>
+        </div>
+
+        <figure class="relative m-0 min-w-0">
+          <img
+            src={heroPhoto.src}
+            width={heroPhoto.width}
+            height={heroPhoto.height}
+            alt={heroPhoto.alt}
+            fetchpriority="high"
+            decoding="async"
+            class="block h-auto w-full rounded-card object-cover"
+          />
+
+          <div
+            class="float-card float-card-a mt-4 rounded-card border border-line bg-paper p-4 shadow-lg lg:absolute lg:top-10 lg:-left-8 lg:mt-0 lg:max-w-[15rem]"
+          >
+            <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+              Dónde estamos
+            </p>
+            <p class="mt-1 font-display text-base font-bold text-ink">
+              {clinic.address.street}
+            </p>
+            <p class="mt-0.5 text-sm text-muted">
+              {clinic.address.city}, una sola sede.
+            </p>
+          </div>
+
+          <div
+            class="float-card float-card-b mt-3 rounded-card border border-line bg-paper p-4 shadow-lg lg:absolute lg:right-0 lg:bottom-10 lg:mt-0 lg:max-w-[17rem]"
+          >
+            <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+              Quién te atiende
+            </p>
+            <p class="mt-1 font-display text-base font-bold text-ink">
+              {clinic.doctor.name}
+            </p>
+            <p class="mt-0.5 text-sm text-muted">
+              Revisa el contenido clínico de cada tratamiento.
+            </p>
+          </div>
+        </figure>
+      </div>
+    </section>
 
     <!--
-      Orden de cierre como en el resto de páginas transversales: NAP y después la
-      banda de CTA. `CtaBand` está documentada como banda de CIERRE; dejar el NAP
-      entre las dos deja la última llamada a la acción antes del pie.
+      Filosofía: cuatro tarjetas sobre papel, con filete superior de acento. El
+      filete es relleno, no texto: `--color-accent` nunca lleva párrafos.
     -->
-    <NapBlock />
-    <CtaBand />
+    <section aria-labelledby="filosofia-titulo" class="border-y border-line bg-tint">
+      <div class="mx-auto max-w-6xl px-6 py-16 min-[901px]:py-20">
+        <div class="grid gap-6 min-[901px]:grid-cols-[minmax(0,1fr)_auto] min-[901px]:items-end">
+          <div>
+            <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+              Cómo trabajamos
+            </p>
+            <h2
+              id="filosofia-titulo"
+              class="mt-2 max-w-[24ch] font-display text-[2.5rem] leading-[1.05] tracking-[-0.032em] text-ink"
+            >
+              Cuatro cosas que no cambian
+            </h2>
+          </div>
+          <p class="max-w-[46ch] text-muted min-[901px]:text-right">
+            Ni el orden del tratamiento, ni lo que te contamos en la primera visita, ni lo que
+            dejamos de prometer.
+          </p>
+        </div>
+
+        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            philosophy.map((item, index) => (
+              <li class="flex h-full flex-col rounded-card border border-line border-t-[3px] border-t-accent bg-paper p-6">
+                <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+                  {`0${index + 1}`}
+                </p>
+                <h3 class="mt-3 font-display text-xl leading-[1.2] tracking-[-0.02em] text-ink">
+                  {item.title}
+                </h3>
+                <p class="mt-2 text-sm text-muted">{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <TreatmentGrid />
+
+    <!--
+      Doctor sobre panel oscuro (`--color-field-deep`): blanco a cualquier talla
+      mide 9.71:1, así que aquí sí cabe el texto de cuerpo. No se acredita nada
+      que la clínica no haya confirmado: sin titulaciones, sin años de ejercicio.
+    -->
+    <section id="equipo" aria-labelledby="equipo-titulo" class="bg-field-deep on-field">
+      <div
+        class="mx-auto grid max-w-6xl gap-10 px-6 py-16 min-[901px]:grid-cols-[1.15fr_0.85fr] min-[901px]:items-center min-[901px]:py-20"
+      >
+        <div>
+          <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-field-text uppercase">
+            Quién te atiende
+          </p>
+          <h2
+            id="equipo-titulo"
+            class="mt-3 font-display text-[2rem] leading-[1.05] tracking-[-0.03em] text-field-text sm:text-[2.75rem]"
+          >
+            {clinic.doctor.name}
+          </h2>
+          <p class="mt-5 max-w-[54ch] text-field-text">
+            El contenido clínico de cada página de tratamiento lo revisa él: qué se estudia,
+            qué se puede esperar y en qué casos un tratamiento no es la primera opción.
+          </p>
+          <p class="mt-4 max-w-[54ch] text-field-text">
+            Aquí no publicamos titulaciones, número de colegiado ni años de ejercicio que la
+            clínica no haya confirmado. Lo que no está verificado, no se escribe.
+          </p>
+        </div>
+
+        <div class="min-[901px]:justify-self-end">
+          <a
+            href={`/equipo/${clinic.doctor.slug}/`}
+            class="inline-flex items-center rounded-button bg-paper px-6 py-3.5 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint focus-visible:outline-ink"
+          >
+            Ver su ficha
+          </a>
+          <p class="mt-5">
+            <a
+              href={tel}
+              class="font-display text-xl font-bold text-field-text underline decoration-paper decoration-2 underline-offset-4"
+            >
+              {clinic.phone}
+            </a>
+          </p>
+          <p class="mt-2 text-field-text">
+            Te atiende una persona del equipo, no una máquina.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      Galería: la pareja antes/después ocupa el lugar del carrusel de
+      instalaciones de la referencia. Son las dos únicas fotografías clínicas de
+      la clínica; no hay fotos del local y no se sustituyen por stock.
+    -->
+    <section id="galeria" aria-label="Galería de casos" class="bg-tint pb-16">
+      <GalleryPair />
+    </section>
+
+    <ReviewCards />
+
+    <!--
+      Banda de cita: el único bloque con `--color-field` de fondo. Sobre ella
+      solo van el `<h2>` (28/40px) y una línea a 19px/700, las dos tallas de
+      texto grande legales sobre el azul medio. No lleva `.on-field`: el foco de
+      los campos tiene que seguir siendo azul sobre la tarjeta blanca, y un
+      contorno blanco ahí sería invisible.
+    -->
+    <section id="cita" aria-labelledby="cita-titulo" class="scroll-mt-24 bg-field">
+      <div
+        class="mx-auto grid max-w-6xl gap-10 px-6 py-16 min-[901px]:grid-cols-[0.8fr_1.2fr] min-[901px]:items-start min-[901px]:py-20"
+      >
+        <div>
+          <h2
+            id="cita-titulo"
+            class="font-display text-[1.75rem] leading-[1.05] tracking-[-0.03em] text-field-text sm:text-[2.5rem]"
+          >
+            Pide cita en {clinic.address.city}
+          </h2>
+          <p class="mt-5 font-display text-[1.1875rem] leading-[1.3] font-bold text-field-text">
+            Rellena los datos, comprueba que están bien y pulsa el botón: el siguiente paso lo
+            das tú.
+          </p>
+        </div>
+
+        <AppointmentForm />
+      </div>
+    </section>
+
+    <!--
+      NAP: el bloque compartido con el resto de páginas. El horario es `null` en
+      `src/data/clinic.ts`, así que no hay tabla: se dice que se confirma por
+      teléfono, que es la única verdad disponible.
+    -->
+    <div id="donde-estamos" class="scroll-mt-24">
+      <NapBlock />
+      <p class="mx-auto max-w-3xl px-6 pb-12 text-sm text-muted">
+        El horario de la clínica no está publicado: se confirma por teléfono al pedir la cita.
+      </p>
+    </div>
   </main>
 
-  <SiteFooter />
+  <!--
+    Pie a cuatro columnas (marca, tratamientos, clínica, contacto) sobre el
+    azul profundo, donde el blanco mide 9.71:1 y admite texto de cuerpo. Las
+    legales van en la línea inferior, no en un modal: ya existen como páginas.
+  -->
+  <footer class="bg-field-deep text-field-text">
+    <div class="mx-auto max-w-6xl px-6 pt-14 pb-10">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <BrandMark variant="paper" size="sm" />
+          <p class="mt-4 text-sm text-field-text">
+            {clinic.legalName}. Una sola sede en {clinic.address.city}.
+          </p>
+        </div>
+
+        <nav aria-label="Tratamientos">
+          <h2 class="font-display text-[11px] font-semibold tracking-[0.16em] text-field-text uppercase">
+            Tratamientos
+          </h2>
+          <ul class="mt-4 space-y-2 text-sm">
+            {
+              footerTreatments.map((link) => (
+                <li>
+                  <a href={link.href} class="text-field-text hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <nav aria-label="La clínica">
+          <h2 class="font-display text-[11px] font-semibold tracking-[0.16em] text-field-text uppercase">
+            La clínica
+          </h2>
+          <ul class="mt-4 space-y-2 text-sm">
+            {
+              footerClinic.map((link) => (
+                <li>
+                  <a href={link.href} class="text-field-text hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div>
+          <h2 class="font-display text-[11px] font-semibold tracking-[0.16em] text-field-text uppercase">
+            Contacto
+          </h2>
+          <address class="mt-4 not-italic text-sm text-field-text">
+            <span class="block">{clinic.address.street}</span>
+            <span class="block">
+              {clinic.address.postalCode ? `${clinic.address.postalCode} ` : ''}{clinic.address.city}
+            </span>
+            <a href={tel} class="mt-2 inline-block font-semibold hover:underline">
+              {clinic.phone}
+            </a>
+          </address>
+          <p class="mt-3 text-sm text-field-text">
+            Horario: se confirma por teléfono.
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="mt-10 flex flex-col gap-4 border-t border-field/40 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
+      >
+        <p>
+          {clinic.name} · {clinic.legalName}
+        </p>
+        <nav aria-label="Información legal">
+          <ul class="flex flex-wrap gap-x-5 gap-y-2">
+            {
+              footerLegal.map((link) => (
+                <li>
+                  <a href={link.href} class="text-field-text hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <p class="mt-6 text-xs text-field-text">
+        El contenido de este sitio es informativo: no sustituye una consulta ni un
+        diagnóstico en la clínica.
+      </p>
+    </div>
+  </footer>
+
+  <!--
+    Botón flotante. La referencia pone WhatsApp; `clinic.whatsapp` es `null`, así
+    que la acción es la llamada, con el teléfono de `clinic.phoneTel`.
+  -->
+  <a
+    href={tel}
+    class="fixed right-5 bottom-5 z-30 inline-flex items-center gap-2 rounded-full bg-field-deep px-5 py-3 font-display text-sm font-bold text-field-text shadow-lg transition hover:bg-ink"
+  >
+    <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 fill-current">
+      <path
+        d="M4.6 2.5c.4-.4 1-.3 1.4.1l1.6 2.1c.3.4.3.9-.1 1.3l-.9.9c.9 1.8 2.3 3.2 4.1 4.1l.9-.9c.4-.4.9-.4 1.3-.1l2.1 1.6c.4.4.5 1 .1 1.4l-1 1c-.7.7-1.8 1-2.7.7-4-1.2-7.1-4.3-8.3-8.3-.3-.9 0-2 .7-2.7z"
+      />
+    </svg>
+    <span>Llamar</span>
+    <span class="sr-only">a {clinic.name}</span>
+  </a>
 </BaseLayout>
+
+<style>
+  /*
+   * Tarjetas flotantes del hero: suben y bajan muy poco, y solo cuando el
+   * sistema no pide reducir movimiento NI estamos en la maqueta de escritorio
+   * (en móvil están en el flujo, debajo de la foto, y animarlas ahí sería ruido).
+   */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .float-card-a {
+      animation: float-card-a 7s ease-in-out infinite;
+    }
+
+    .float-card-b {
+      animation: float-card-b 8.5s ease-in-out infinite;
+    }
+
+    @keyframes float-card-a {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes float-card-b {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+  }
+</style>
