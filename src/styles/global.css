@@ -6,21 +6,25 @@
  * Tailwind v4: todo lo declarado en `@theme` se convierte en utilidades
  * (`bg-field`, `text-ink`, `font-display`, `rounded-card`, …). Los nombres son
  * los del sistema de diseño aprobado; no se renombran.
+ *
+ * Paleta: "dos azules y blanco", elegida por el cliente sobre su imagen de
+ * referencia — el azul oscuro de la banda, el azul medio del detalle y el
+ * blanco de los subtítulos. El cian `#30D9FF` está retirado.
  */
 
 @theme {
-  /* ---- Banda teal de campo (cabecera / bloques oscuros) ---- */
+  /* ---- Banda azul de campo (cabecera / bloques oscuros) ---- */
   --color-field: #1F4A53;
   --color-field-deep: #16363D;
   --color-field-text: #FFFFFF;
   --color-field-muted: #B9DBE0;
 
   /* ---- Superficies claras y texto ---- */
-  --color-paper: #F7FBFC;
-  --color-tint: #E7F4F7;
-  --color-ink: #14333A;
+  --color-paper: #FFFFFF;
+  --color-tint: #EFF5F7;
+  --color-ink: #1F4A53;
   --color-muted: #4E6C74;
-  --color-line: #D5E6EA;
+  --color-line: #D9E6EA;
   --color-link: #0E6E86;
 
   /* ---- Radios ---- */
@@ -40,17 +44,19 @@
     Roboto, Arial, sans-serif;
 }
 
-/* ---- Acento cian ----
- * Solo relleno, filete, subrayado o resalte detrás de texto oscuro.
- * Cian sobre papel da 1.61:1 y sobre tinte 1.50:1: nunca texto en superficie
- * clara. Sobre la banda puede llevar texto (5.78:1), pero se prefiere blanco.
+/* ---- Acento azul medio ----
+ * Solo relleno, filete, subrayado o trazo de icono.
+ * Azul medio `#0E93A6` sobre blanco da 3.66:1 y sobre la banda `#1F4A53` da
+ * 2.66:1: nunca lleva texto en ninguna superficie. El texto que necesita la
+ * identidad azul usa la tinta `#1F4A53` (titulares, cuerpo) o el paso profundo
+ * `#0E6E86` (enlaces).
  *
  * Bloque `static` aparte para que la variable se emita aunque todavía ninguna
  * plantilla use `bg-accent` / `text-accent`: Tailwind v4 descarta las variables
  * de `@theme` que no se referencian.
  */
 @theme static {
-  --color-accent: #30D9FF;
+  --color-accent: #0E93A6;
 }
 
 @layer base {
@@ -90,7 +96,7 @@
   }
 
   /*
-   * Foco sobre la banda de campo (fondo teal oscuro): el teal de foco no
+   * Foco sobre la banda de campo (fondo azul oscuro): el azul de foco no
    * contrasta ahí, así que el contorno pasa a `--color-paper`.
    *
    * `on-field` es una clase marcadora (no una utilidad de Tailwind): se pone
