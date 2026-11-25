@@ -17,6 +17,10 @@ import { clinic } from '../data/clinic';
 const siteLinks = [
   { label: 'Inicio', href: '/' },
   { label: 'La clínica en Ciudad Real', href: '/clinica-dental-ciudad-real/' },
+  // El hub de pueblos: sin este enlace, las páginas de pueblo solo se
+  // descubrirían por el sitemap y el hub dejaría de ser la puerta que hace
+  // rastreables las cinco rutas.
+  { label: 'Zonas', href: '/zonas/' },
   { label: 'Implantes dentales', href: '/implantes-dentales/' },
   { label: 'Quién te atiende', href: `/equipo/${clinic.doctor.slug}/` },
   { label: 'Contacto', href: '/contacto/' },

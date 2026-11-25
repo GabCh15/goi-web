@@ -1,0 +1,18 @@
+---
+/**
+ * Página de pueblo: /dentista-almagro/
+ *
+ * Solo resuelve la entrada de la colección `towns`; la banda, los datos, la
+ * prosa, la NAP, los tratamientos, los pueblos vecinos y el CTA los monta
+ * `TownLayout`. La prosa exclusiva vive en `src/content/towns/almagro.mdx`.
+ */
+import { getEntry } from 'astro:content';
+import TownLayout from '../../layouts/TownLayout.astro';
+
+const entry = await getEntry('towns', 'almagro');
+if (!entry) {
+  throw new Error('Falta el contenido towns/almagro.mdx.');
+}
+---
+
+<TownLayout entry={entry} />

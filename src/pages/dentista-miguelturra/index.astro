@@ -1,0 +1,18 @@
+---
+/**
+ * Página de pueblo: /dentista-miguelturra/
+ *
+ * Solo resuelve la entrada de la colección `towns`; la banda, los datos, la
+ * prosa, la NAP, los tratamientos, los pueblos vecinos y el CTA los monta
+ * `TownLayout`. La prosa exclusiva vive en `src/content/towns/miguelturra.mdx`.
+ */
+import { getEntry } from 'astro:content';
+import TownLayout from '../../layouts/TownLayout.astro';
+
+const entry = await getEntry('towns', 'miguelturra');
+if (!entry) {
+  throw new Error('Falta el contenido towns/miguelturra.mdx.');
+}
+---
+
+<TownLayout entry={entry} />

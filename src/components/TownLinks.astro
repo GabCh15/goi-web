@@ -1,0 +1,59 @@
+---
+/**
+ * Cross-link nav between town pages.
+ *
+ * Each town page renders it with the entries declared in its `neighbours`
+ * frontmatter (2–3 slugs), already resolved by `TownLayout` so a typo fails the
+ * build instead of shipping a dead link. Every item shows the distance and the
+ * driving time from the clinic, which is the same verified number the pages
+ * publish: the link is useful on its own, not just a crawl path.
+ *
+ * The "todas las zonas" link back to the hub is deliberate: the hub is what
+ * makes the town pages crawlable, so every town page points at it too.
+ */
+export interface Props {
+  /** Resolved neighbour towns, in the order declared by the entry. */
+  items: { town: string; href: string; distanceKm: number; travelMinutes: number }[];
+  heading?: string;
+  /** Hub route, so the component does not hardcode a second copy of it. */
+  hubHref?: string;
+}
+
+const {
+  items,
+  heading = 'Otros pueblos a los que atendemos',
+  hubHref = '/zonas/',
+} = Astro.props;
+
+/** One decimal, Spanish comma: 25 → "25,0". Same format as the page's data. */
+const distanceLabel = (km: number) =>
+  km.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+---
+
+{
+  items.length > 0 && (
+    <nav aria-label={heading} class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">{heading}</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="flex h-full flex-col rounded-card border border-line bg-paper p-5 transition hover:border-field hover:bg-tint"
+            >
+              <span class="font-display text-lg font-semibold text-ink">{item.town}</span>
+              <span class="mt-2 text-sm text-muted">
+                {distanceLabel(item.distanceKm)} km · {item.travelMinutes} min desde la clínica
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-sm">
+        <a href={hubHref} class="font-semibold text-link hover:underline">
+          Ver todas las zonas
+        </a>
+      </p>
+    </nav>
+  )
+}

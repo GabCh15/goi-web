@@ -1,0 +1,18 @@
+---
+/**
+ * Página de pueblo: /dentista-malagon/
+ *
+ * Solo resuelve la entrada de la colección `towns`; la banda, los datos, la
+ * prosa, la NAP, los tratamientos, los pueblos vecinos y el CTA los monta
+ * `TownLayout`. La prosa exclusiva vive en `src/content/towns/malagon.mdx`.
+ */
+import { getEntry } from 'astro:content';
+import TownLayout from '../../layouts/TownLayout.astro';
+
+const entry = await getEntry('towns', 'malagon');
+if (!entry) {
+  throw new Error('Falta el contenido towns/malagon.mdx.');
+}
+---
+
+<TownLayout entry={entry} />

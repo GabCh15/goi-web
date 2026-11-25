@@ -54,6 +54,13 @@ export const ROUTES = [
   { path: '/aviso-legal/', kind: 'legal' },
   { path: '/privacidad/', kind: 'legal' },
   { path: '/cookies/', kind: 'legal' },
+  // Capa de pueblos (spec S4): hub + cinco páginas de localidad.
+  { path: '/zonas/', kind: 'page' },
+  { path: '/dentista-miguelturra/', kind: 'page' },
+  { path: '/dentista-malagon/', kind: 'page' },
+  { path: '/dentista-daimiel/', kind: 'page' },
+  { path: '/dentista-almagro/', kind: 'page' },
+  { path: '/dentista-puertollano/', kind: 'page' },
 ];
 
 const routesOfKind = (kind) =>

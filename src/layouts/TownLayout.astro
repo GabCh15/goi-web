@@ -1,0 +1,273 @@
+---
+/**
+ * Layout of a town page (`/dentista-<pueblo>/`).
+ *
+ * Purpose: each town page has to be a destination, not a funnel. The prose in
+ * the MDX answers what changes for someone travelling from that town (the roads
+ * in order, the measured time, the population, how to plan the visit), and this
+ * layout only frames it: brand band with the `<h1>`, the verified data strip,
+ * the prose, the clinic NAP, the treatment links, the neighbouring towns and
+ * the call to action.
+ *
+ * Band rule (`design/system.md` §6): white on `--color-field` `#0E93A6` is
+ * 3.66:1 and only legal as LARGE text (24px, or 18.66px bold). The band carries
+ * the mark, the `<h1>` and the button — nothing smaller. The data strip and the
+ * description live on paper.
+ *
+ * There is exactly one clinic: `src/data/clinic.ts`. This layout never renders
+ * a second address and never emits a second `Dentist`/`LocalBusiness` node: the
+ * `MedicalWebPage.about` only *references* `/#dentist` by `@id`, and the only
+ * town-level claim is `areaServed`, which is a service area, not a branch.
+ *
+ * The meta title, the `<h1>` and the description are derived from the entry's
+ * verified numbers instead of being written again per town: the copy that has
+ * to be unique lives in the MDX body.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import BrandMark from '../components/BrandMark.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import NapBlock from '../components/NapBlock.astro';
+import RelatedServices from '../components/RelatedServices.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import TownLinks from '../components/TownLinks.astro';
+import { servicePath, townPath } from '../lib/routes';
+import { generateMedicalWebPageSchema } from '../lib/seo';
+
+export interface Props {
+  /** The `towns` collection entry this page renders. */
+  entry: CollectionEntry<'towns'>;
+}
+
+const { entry } = Astro.props;
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+// The public URL lives in one table. Comparing it with the page's own route
+// turns a drift between a page file and the URL inventory into a build error.
+const path = townPath(entry.id);
+const normalized = (value: string) => value.replace(/\/+$/, '');
+if (normalized(path) !== normalized(Astro.url.pathname)) {
+  throw new Error(
+    `Route mismatch for town "${entry.id}": src/lib/routes.ts says "${path}" ` +
+      `but this page is built at "${Astro.url.pathname}".`,
+  );
+}
+
+const { Content } = await render(entry);
+const { town, distanceKm, travelMinutes, population, populationYear, roads, neighbours } =
+  entry.data;
+
+const distanceLabel = distanceKm.toLocaleString('es-ES', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const populationLabel = population.toLocaleString('es-ES');
+
+const h1 = `Dentista en ${town}`;
+// Under 155 characters for every town, and built from the same verified numbers
+// the page publishes: no town gets a description the others do not have.
+const description =
+  `Dentista en ${town}: a ${distanceLabel} km de la clínica, ${travelMinutes} minutos en coche. ` +
+  `${populationLabel} habitantes (INE ${populationYear}).`;
+
+const trail = [
+  { name: 'Inicio', href: '/' },
+  { name: 'Zonas', href: '/zonas/' },
+  { name: h1, href: path },
+];
+
+// The JSON-LD needs absolute URLs; the visible trail uses site-relative ones.
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+
+// `areaServed` is the one town-level claim. The shared factory never emits a
+// second business node, and this spread only adds the served municipality.
+const jsonLd = [
+  {
+    ...generateMedicalWebPageSchema(site.href, { path, name: h1, description }),
+    areaServed: { '@type': 'City', name: town },
+  },
+];
+
+// Neighbours are slugs in the frontmatter; resolve each one and fail the build
+// on a typo instead of rendering a dead link.
+const allTowns = await getCollection('towns');
+const neighbourItems = neighbours.map((slug) => {
+  const target = allTowns.find((candidate) => candidate.id === slug);
+  if (!target) {
+    throw new Error(
+      `Town "${entry.id}" lists neighbour "${slug}", but no such entry exists ` +
+        'in src/content/towns/.',
+    );
+  }
+  return {
+    town: target.data.town,
+    href: townPath(target.id),
+    distanceKm: target.data.distanceKm,
+    travelMinutes: target.data.travelMinutes,
+  };
+});
+
+// Treatment links. The selection is the four pillars, the same set the home
+// offers; the town page does not need a per-town service subset to be useful.
+const treatmentIds = [
+  'implantes-dentales',
+  'alineadores-invisibles',
+  'estetica-dental',
+  'odontopediatria',
+];
+const allServices = await getCollection('services');
+const treatmentItems = treatmentIds.map((id) => {
+  const target = allServices.find((candidate) => candidate.id === id);
+  if (!target) {
+    throw new Error(
+      `TownLayout links treatment "${id}", but no such entry exists in src/content/services/.`,
+    );
+  }
+  return {
+    title: target.data.title,
+    href: servicePath(target.id),
+    description: target.data.description,
+  };
+});
+
+const canonicalUrl = new URL(path, site).href;
+---
+
+<BaseLayout
+  title={h1}
+  description={description}
+  canonical={canonicalUrl}
+  jsonLd={jsonLd}
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="on-field mt-4 bg-field">
+    <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <BrandMark variant="paper" size="sm" />
+      <h1 class="mt-7 font-display text-3xl text-field-text sm:text-4xl">{h1}</h1>
+      <a
+        href="/contacto/"
+        class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
+      >
+        Pedir una valoración
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!--
+      Ficha verificada del trayecto, sobre papel: la banda solo admite texto
+      grande y estos rótulos son de cuerpo. Los datos son los del frontmatter,
+      así que el número que se lee aquí es el mismo que defiende el test.
+    -->
+    <section aria-label={`${town} y la clínica`} class="mx-auto max-w-3xl px-6 pt-10">
+      <dl class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="text-sm font-semibold text-muted">Distancia a la clínica</dt>
+          <dd class="mt-1 font-display text-xl text-ink">{distanceLabel} km</dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="text-sm font-semibold text-muted">Tiempo en coche</dt>
+          <dd class="mt-1 font-display text-xl text-ink">{travelMinutes} minutos</dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="text-sm font-semibold text-muted">Población de {town}</dt>
+          <dd class="mt-1 font-display text-xl text-ink">{populationLabel}</dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="text-sm font-semibold text-muted">Carreteras de la ruta</dt>
+          <dd class="mt-1 text-muted">{roads.join(' → ')}</dd>
+        </div>
+      </dl>
+      <p class="mt-4 text-sm text-muted">
+        Distancia y tiempo: ruta en coche desde la clínica (OSRM). Población:
+        INE {populationYear}.
+      </p>
+    </section>
+
+    <article class="town-prose mx-auto max-w-3xl px-6 py-12">
+      <Content />
+    </article>
+
+    <NapBlock heading={`La clínica, desde ${town}`} />
+    <RelatedServices items={treatmentItems} heading="Tratamientos en la clínica" />
+    <TownLinks items={neighbourItems} />
+    <CtaBand
+      title="Pide cita antes de salir de casa"
+      text={`Venir desde ${town} son ${distanceLabel} km y ${travelMinutes} minutos: llama, cuéntanos qué necesitas y te damos día y hora para que el viaje tenga sentido.`}
+    />
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  /*
+   * Reading styles for the MDX body. Same scale as `TreatmentLayout`: the
+   * `@theme` tokens are reused as-is, no new colours and no typography plugin.
+   */
+  .town-prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .town-prose :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .town-prose :global(h2) {
+    margin-top: 2.75rem;
+    font-size: 1.625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .town-prose :global(h3) {
+    margin-top: 2rem;
+    font-size: 1.1875rem;
+  }
+
+  .town-prose :global(p),
+  .town-prose :global(ul),
+  .town-prose :global(ol) {
+    margin-top: 1rem;
+  }
+
+  .town-prose :global(ul),
+  .town-prose :global(ol) {
+    padding-left: 1.25rem;
+  }
+
+  .town-prose :global(ul) {
+    list-style: disc;
+  }
+
+  .town-prose :global(ol) {
+    list-style: decimal;
+  }
+
+  .town-prose :global(li) {
+    margin-top: 0.5rem;
+  }
+
+  .town-prose :global(li)::marker {
+    color: var(--color-muted);
+  }
+
+  .town-prose :global(a) {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .town-prose :global(strong) {
+    font-weight: 600;
+  }
+</style>

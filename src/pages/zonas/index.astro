@@ -1,0 +1,123 @@
+---
+/**
+ * Zonas hub: `/zonas/`.
+ *
+ * This page exists so the town pages are not islands. Each town page is a
+ * destination in its own right, but a page nobody links to is a page nobody
+ * crawls, and a set of mutually-linked landing pages with no index is the shape
+ * Google's doorway policy describes. The hub states the only fact that is the
+ * same for all five —the clinic is in Ciudad Real and these are the towns it
+ * serves— and hands each visitor the verified distance and driving time so the
+ * list is useful before the click.
+ *
+ * Band rule (`design/system.md` §6): white on `--color-field` `#0E93A6` is
+ * 3.66:1 and only legal as LARGE text. The band carries the mark, the `<h1>`
+ * and the button; the explanatory paragraph is body size and lives on paper.
+ *
+ * No second business node: the breadcrumb is the only JSON-LD this page needs,
+ * and the clinic entity is defined once on the home (`/#dentist`).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandMark from '../../components/BrandMark.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { getCollection } from 'astro:content';
+import { clinic } from '../../data/clinic';
+import { townPath } from '../../lib/routes';
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+const path = '/zonas/';
+const title = 'Zonas a las que atendemos';
+const description =
+  `La clínica dental Goi está en ${clinic.address.city} y atiende a pacientes de cinco pueblos: ` +
+  'Miguelturra, Malagón, Daimiel, Almagro y Puertollano. Distancias y tiempos reales.';
+
+const trail = [
+  { name: 'Inicio', href: '/' },
+  { name: 'Zonas', href: path },
+];
+
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+
+const towns = (await getCollection('towns')).sort(
+  (a, b) => a.data.distanceKm - b.data.distanceKm,
+);
+
+const distanceLabel = (km: number) =>
+  km.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={new URL(path, site).href}
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="on-field mt-4 bg-field">
+    <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <BrandMark variant="paper" />
+      <h1 class="mt-7 font-display text-3xl text-field-text sm:text-4xl">{title}</h1>
+      <a
+        href="/contacto/"
+        class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
+      >
+        Pedir una valoración
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="mx-auto max-w-3xl px-6 pt-10">
+      <p class="max-w-2xl text-lg text-muted">
+        La clínica está en {clinic.address.street}, en {clinic.address.city}, y
+        tiene una sola sede: no hay consultas ni direcciones secundarias en los
+        pueblos que aparecen aquí. Lo que publicamos es el viaje hasta esa
+        puerta, con la carretera que se usa y el tiempo medido.
+      </p>
+    </div>
+
+    <section aria-label="Pueblos" class="mx-auto max-w-3xl px-6 py-10">
+      <h2 class="font-display text-2xl">Los cinco pueblos</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {
+          towns.map((entry) => (
+            <li>
+              <a
+                href={townPath(entry.id)}
+                class="flex h-full flex-col rounded-card border border-line bg-paper p-5 transition hover:border-field hover:bg-tint"
+              >
+                <span class="font-display text-lg font-semibold text-ink">
+                  Dentista en {entry.data.town}
+                </span>
+                <span class="mt-2 text-sm text-muted">
+                  {distanceLabel(entry.data.distanceKm)} km · {entry.data.travelMinutes} min
+                  en coche · {entry.data.population.toLocaleString('es-ES')} habitantes
+                </span>
+                <span class="mt-4 text-sm font-semibold text-link">Ver la página →</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 text-sm text-muted">
+        Distancias y tiempos: ruta en coche desde la clínica (OSRM). Población:
+        INE 2025. Si vienes de otro municipio, llámanos igualmente y te decimos
+        cómo organizar la visita.
+      </p>
+    </section>
+
+    <CtaBand />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
