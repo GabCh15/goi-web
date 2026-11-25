@@ -1,0 +1,168 @@
+---
+/**
+ * Aviso legal: /aviso-legal/
+ *
+ * Página estructural. Los apartados que exige un aviso legal de una clínica
+ * española (art. 10 LSSI-CE + publicidad sanitaria) están escritos, pero los
+ * datos de la sociedad no están verificados: razón social, NIF, domicilio
+ * social, datos registrales y correo de contacto aparecen como
+ * `[DATO REAL PENDIENTE]` con su motivo.
+ *
+ * `noindex` — motivo: publicar un aviso legal con datos sin confirmar es peor
+ * que no publicarlo (identifica a un titular que quizá no es el que opera) y
+ * copiar el texto de otra clínica sería suplantar a un tercero. La página se
+ * indexará cuando el texto sea real; mientras tanto existe solo para que la
+ * estructura y los enlaces del pie sean revisables.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { clinic } from '../../data/clinic';
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+const title = 'Aviso legal';
+const description =
+  `Aviso legal de ${clinic.name}: titular del sitio, condiciones de uso y propiedad intelectual. ` +
+  'Texto en preparación: faltan los datos de la sociedad.';
+
+const trail = [
+  { name: 'Inicio', href: '/' },
+  { name: 'Aviso legal', href: '/aviso-legal/' },
+];
+
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={new URL('/aviso-legal/', site).href}
+  noindex
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="mx-auto max-w-3xl px-6 pt-8">
+    <h1 class="font-display text-3xl">Aviso legal</h1>
+    <p class="mt-2 text-sm text-muted">
+      Última actualización: [DATO REAL PENDIENTE]{/* motivo: el texto legal está en preparación; no se publica una fecha de vigencia de un documento que aún no lo tiene. */}
+    </p>
+    <p class="mt-6 rounded-card border border-line bg-tint p-5 text-muted">
+      Este aviso legal está en preparación y la página no se indexa mientras no
+      lo esté. Los campos marcados como [DATO REAL PENDIENTE] los tiene que
+      facilitar la clínica: no se rellenan con datos aproximados.
+    </p>
+  </header>
+
+  <div
+    class="mx-auto max-w-3xl px-6 py-10 [&_h2]:mt-10 [&_h2]:text-xl [&_li]:mt-2 [&_li]:text-muted [&_p]:mt-4 [&_p]:text-muted [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
+  >
+    <h2>1. Titular del sitio web</h2>
+    <p>
+      En cumplimiento del artículo 10 de la Ley 34/2002 de Servicios de la
+      Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se
+      informa de que este sitio web pertenece a:
+    </p>
+    <ul>
+      <li>
+        Razón social: [DATO REAL PENDIENTE]{/* motivo: el nombre de la sociedad que opera el sitio no está confirmado; `clinic.legalName` recoge la marca comercial, no una razón social acreditada. */}
+      </li>
+      <li>
+        NIF: [DATO REAL PENDIENTE]{/* motivo: `clinic.nif` es `null`; el CIF de la sociedad no aparece en ninguna fuente verificada. */}
+      </li>
+      <li>
+        Domicilio social: [DATO REAL PENDIENTE]{/* motivo: solo está verificada la dirección del local (Calle Alamillo Alto 4, local 2); el domicilio social puede ser otro. */}
+      </li>
+      <li>
+        Teléfono: {clinic.phone}
+      </li>
+      <li>
+        Correo electrónico de contacto: [DATO REAL PENDIENTE]{/* motivo: `clinic.email` es `null`; el correo no está verificado. */}
+      </li>
+      <li>
+        Datos registrales: [DATO REAL PENDIENTE]{/* motivo: no consta inscripción en el Registro Mercantil ni número de hoja registral. */}
+      </li>
+    </ul>
+
+    <h2>2. Objeto y condiciones de uso</h2>
+    <p>
+      Este sitio ofrece información sobre los servicios odontológicos de la
+      clínica y un teléfono para pedir cita. El acceso es libre y gratuito, y
+      supone aceptar las condiciones de este aviso legal.
+    </p>
+    <p>
+      La persona usuaria se compromete a hacer un uso adecuado de los contenidos
+      y a no emplearlos para actividades ilícitas, ni para introducir programas,
+      datos o equipos que puedan dañar el sitio o los sistemas de terceros.
+    </p>
+
+    <h2>3. Naturaleza de los contenidos</h2>
+    <p>
+      El contenido de este sitio es informativo: explica tratamientos, cómo se
+      planifican y sus límites. No es un diagnóstico ni sustituye una consulta
+      en la clínica. Cualquier decisión clínica exige explorar a la persona
+      paciente y, cuando corresponde, pedir pruebas de imagen.
+    </p>
+    <p>
+      Las páginas de tratamiento indican el nombre del profesional que revisa su
+      contenido clínico.
+    </p>
+    <p>
+      Condición de profesional sanitario, número de colegiado y centro, servicio
+      o establecimiento sanitario con su número de registro:{' '}
+      [DATO REAL PENDIENTE]{/* motivo: el número de colegiado y el registro de centro de la Consejería de Sanidad no están verificados; son datos obligatorios de la publicidad sanitaria. */}
+    </p>
+
+    <h2>4. Propiedad intelectual e industrial</h2>
+    <p>
+      Los textos y el diseño de este sitio pertenecen a su titular o se usan con
+      autorización. Queda prohibida su reproducción total o parcial sin
+      consentimiento expreso, salvo cita con indicación de la fuente.
+    </p>
+    <p>
+      Titularidad de los contenidos y de la marca: [DATO REAL PENDIENTE]
+      {/* motivo: no consta si la marca está registrada ni a nombre de qué sociedad. */}
+    </p>
+
+    <h2>5. Enlaces</h2>
+    <p>
+      Este sitio solo enlaza a páginas propias. En el momento de revisar este
+      texto no incluye enlaces a sitios de terceros; si se añaden, el titular no
+      será responsable de sus contenidos ni de sus políticas de privacidad.
+    </p>
+
+    <h2>6. Responsabilidad</h2>
+    <p>
+      El titular no responde de daños derivados de un uso inadecuado del sitio ni
+      de la interpretación del contenido informativo como si fuera una consulta
+      clínica. Tampoco responde de interrupciones del servicio ajenas a su
+      control, como fallos del alojamiento o cortes de red.
+    </p>
+    <p>
+      El titular hace lo posible por que los datos publicados (dirección,
+      teléfono, tratamientos) sean exactos, y corrige cualquier error en cuanto lo
+      detecta.
+    </p>
+
+    <h2>7. Legislación aplicable y jurisdicción</h2>
+    <p>
+      Este aviso legal se rige por la legislación española. Para cualquier
+      controversia sobre el sitio web, las partes se someten a los juzgados y
+      tribunales de [DATO REAL PENDIENTE]{/* motivo: falta el partido judicial del domicilio social del titular. */}
+      , salvo que la normativa de consumidores establezca otro fuero.
+    </p>
+    <p>
+      El único domicilio del que este sitio puede dar fe es el del local abierto
+      al público, en {clinic.address.street}, {clinic.address.city}.
+    </p>
+  </div>
+
+  <SiteFooter />
+</BaseLayout>

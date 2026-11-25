@@ -1,0 +1,150 @@
+---
+/**
+ * Ficha del doctor: /equipo/javier-martinez-balda/
+ *
+ * Es el destino de `MEDICAL_REVIEWER_ID` (`src/lib/seo.ts`), así que este URL no
+ * puede cambiar sin romper el `reviewedBy` de todas las páginas de servicio. El
+ * `@id` lo pone la fábrica; aquí solo se publica el nodo que lo define.
+ *
+ * Datos personales: nombre y marca (`Grupo Odontológico Integral`) están
+ * verificados en `src/data/clinic.ts`. El número de colegiado, la titulación y
+ * los años de ejercicio no lo están: aparecen como `[DATO REAL PENDIENTE]` con
+ * su motivo. Un currículo inventado en una web sanitaria es publicidad engañosa.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import { clinic } from '../../../data/clinic';
+import { generatePhysicianSchema, MEDICAL_REVIEWER_ID } from '../../../lib/seo';
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+const title = clinic.doctor.name;
+const description =
+  `${clinic.doctor.name} revisa el contenido clínico de ${clinic.name}: ` +
+  'qué firma, de qué responde y cómo se le pide una cita.';
+
+const trail = [
+  { name: 'Inicio', href: '/' },
+  { name: clinic.doctor.name, href: `/equipo/${clinic.doctor.slug}/` },
+];
+
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+
+// `generatePhysicianSchema` returns the `Physician` type: the factory's spread
+// order now puts the specific type after the shared reviewer node, so this page
+// no longer has to override it.
+const physician = generatePhysicianSchema(site.href);
+const physicianId = String((physician as Record<string, unknown>)['@id']);
+
+// Guarda de coherencia: el `@id` del nodo y la ruta pública de esta página salen
+// del mismo slug (`clinic.doctor.slug`). Si uno de los dos cambia sin el otro,
+// todas las páginas de servicio quedarían apuntando a un revisor inexistente.
+const reviewerId = new URL(MEDICAL_REVIEWER_ID, site).href;
+if (physicianId !== reviewerId) {
+  throw new Error(
+    `El @id del Physician (${physicianId}) no coincide con ` +
+      `MEDICAL_REVIEWER_ID (${reviewerId}).`,
+  );
+}
+
+const jsonLd = [physician];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={new URL(`/equipo/${clinic.doctor.slug}/`, site).href}
+  jsonLd={jsonLd}
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="on-field mt-4 bg-field">
+    <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <h1 class="font-display text-3xl text-field-text sm:text-4xl">
+        {clinic.doctor.name}
+      </h1>
+      <p class="mt-3 font-display text-lg text-field-muted">{clinic.legalName}</p>
+      <p class="mt-4 max-w-2xl text-field-muted">
+        Es el revisor médico de {clinic.name}: el contenido clínico de este sitio
+        lleva su firma.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-label="Qué firma" class="mx-auto max-w-3xl px-6 py-12">
+      <h2 class="font-display text-2xl">Qué firma en este sitio</h2>
+      <p class="mt-3 text-muted">
+        Cada página de tratamiento —implantes dentales, estética dental,
+        alineadores invisibles y odontopediatría— indica al final que el
+        contenido está revisado por {clinic.doctor.name}. Eso significa que las
+        afirmaciones clínicas, los límites de cada tratamiento y los casos en los
+        que no está indicado pasan por su revisión antes de publicarse.
+      </p>
+      <p class="mt-3 text-muted">
+        Que firme el contenido no es una garantía de resultado: cada boca se
+        valora en consulta. Si lo que buscas es saber qué se puede hacer en tu
+        caso, eso se responde con una exploración delante.
+      </p>
+      <p class="mt-4">
+        <a href="/contacto/" class="font-semibold text-link hover:underline">
+          Cómo pedir una cita
+        </a>
+      </p>
+    </section>
+
+    <section aria-label="Datos profesionales" class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">Datos profesionales</h2>
+      <dl class="mt-5 space-y-3">
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">Número de colegiado</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Número y colegio profesional.
+            {/* motivo: no hay número de colegiado verificado; es un dato obligatorio en la publicidad sanitaria y no se puede deducir del nombre. */}
+          </dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">Titulación y formación</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Universidad, año de licenciatura y formación
+            posgraduada.
+            {/* motivo: `clinic.doctor` no guarda titulación; ningún documento de la clínica la acredita todavía. */}
+          </dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">Años de experiencia</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Años de ejercicio profesional.
+            {/* motivo: no hay fecha de inicio de actividad verificada; contar años a partir de una suposición es una afirmación falsa. */}
+          </dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">Áreas de práctica declaradas</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Especialidades o áreas de práctica confirmadas
+            por el doctor.
+            {/* motivo: en `clinic.doctor.medicalSpecialty` solo consta `Dentistry`, la clasificación genérica de una clínica dental; no es una especialidad declarada. */}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <CtaBand
+      title="¿Hablamos de tu caso?"
+      text={`Llama al ${clinic.phone} y te preguntamos qué te pasa para darte cita en ${clinic.address.city}.`}
+      href={`tel:${clinic.phoneTel}`}
+      label={`Llamar al ${clinic.phone}`}
+    />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

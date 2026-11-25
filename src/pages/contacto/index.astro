@@ -1,0 +1,157 @@
+---
+/**
+ * Contacto: /contacto/
+ *
+ * Página phone-first. El teléfono es la acción principal de la página entera:
+ * hero, banda de cierre y NAP llevan al mismo `tel:`.
+ *
+ * NO HAY FORMULARIO, y es una decisión, no un olvido: el sitio es estático y no
+ * tiene endpoint que reciba los envíos. Un formulario que traga datos y no los
+ * entrega es peor que no tener formulario —la persona cree que ha contactado y
+ * nadie la lee—, y además obliga a una política de privacidad que hoy no existe.
+ * Cuando haya endpoint real y texto legal aprobado, se añade aquí.
+ *
+ * Datos: `clinic.email` y `clinic.hours` son `null` en `src/data/clinic.ts`
+ * (motivo: no verificados), así que el correo y el horario aparecen como
+ * `[DATO REAL PENDIENTE]` en lugar de inventarse.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import NapBlock from '../../components/NapBlock.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { clinic } from '../../data/clinic';
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+const title = 'Contacto y cita previa';
+const description =
+  `Teléfono para pedir cita en ${clinic.name}, ${clinic.address.city}: ${clinic.phone}. ` +
+  'Sin formularios: te preguntamos qué te pasa y te damos cita.';
+
+const trail = [
+  { name: 'Inicio', href: '/' },
+  { name: 'Contacto', href: '/contacto/' },
+];
+
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+
+const callSteps = [
+  {
+    title: 'Te preguntamos qué te pasa y desde cuándo',
+    text: 'Cuanto más concreto, mejor: si duele al morder o con el frío, cuánto tiempo lleva así, si vienes de otra clínica y si ya tienes pruebas hechas.',
+  },
+  {
+    title: 'Buscamos hueco y te damos cita',
+    text: 'Si es urgente te lo decimos en la llamada, con el margen real que hay y qué puedes hacer mientras llega el día.',
+  },
+  {
+    title: 'En la consulta vemos el caso con calma',
+    text: 'La llamada no cierra un diagnóstico ni un presupuesto en firme, porque por teléfono no se ve nada. Para eso hace falta explorar y, si toca, pedir pruebas.',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={new URL('/contacto/', site).href}
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="on-field mt-4 bg-field">
+    <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <h1 class="font-display text-3xl text-field-text sm:text-4xl">Contacto</h1>
+      <p class="mt-4 max-w-2xl text-field-muted">
+        Para cita previa, lo más rápido es llamar. Al otro lado hay una persona
+        del equipo.
+      </p>
+      <p class="mt-8">
+        <a
+          href={`tel:${clinic.phoneTel}`}
+          class="inline-flex items-center rounded-button bg-paper px-6 py-4 font-display text-2xl font-semibold text-ink transition hover:bg-tint"
+        >
+          {clinic.phone}
+        </a>
+      </p>
+      <p class="mt-4 max-w-2xl text-field-muted">
+        Este sitio no tiene formulario: sin un sistema que recoja los mensajes,
+        un formulario solo serviría para que creyeras que has contactado y no
+        nos enterásemos.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-label="Qué pasa cuando llamas" class="mx-auto max-w-3xl px-6 py-12">
+      <h2 class="font-display text-2xl">Qué pasa cuando llamas</h2>
+      <ol class="mt-6 grid gap-4 sm:grid-cols-3">
+        {
+          callSteps.map((step, index) => (
+            <li class="rounded-card border border-line bg-tint p-5">
+              <p class="font-display text-sm font-semibold text-muted">
+                {String(index + 1).padStart(2, '0')}
+              </p>
+              <h3 class="mt-2 font-display text-lg">{step.title}</h3>
+              <p class="mt-2 text-sm text-muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <NapBlock heading="Dirección y teléfono" />
+
+    <section aria-label="Otros datos de contacto" class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">Otros datos de contacto</h2>
+      <dl class="mt-5 space-y-3">
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">Correo electrónico</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Dirección de correo de la clínica.
+            {/* motivo: `clinic.email` es `null`; el correo no está verificado y una dirección supuesta manda datos del paciente a un buzón que no existe. */}
+          </dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">Horario de atención</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Días y horas en que se atiende el teléfono.
+            {/* motivo: `clinic.hours` es `null`; un horario inventado hace que la gente llame cuando no hay nadie. */}
+          </dd>
+        </div>
+        <div class="rounded-card border border-line bg-tint p-5">
+          <dt class="font-semibold text-ink">WhatsApp</dt>
+          <dd class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Si la clínica atiende por WhatsApp y con qué
+            número.
+            {/* motivo: `clinic.whatsapp` es `null`; no se asume que el teléfono de contacto tenga WhatsApp activo. */}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-label="Urgencias" class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">Si tienes una urgencia</h2>
+      <p class="mt-3 text-muted">
+        Llama al{' '}
+        <a href={`tel:${clinic.phoneTel}`} class="text-link hover:underline">
+          {clinic.phone}
+        </a>{' '}
+        y dilo al empezar la llamada: un dolor agudo, un diente roto o un
+        traumatismo no se atienden igual que una revisión.
+      </p>
+      <p class="mt-3 text-muted">
+        Si es una urgencia médica que no tiene que ver con los dientes, llama al
+        112.
+      </p>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

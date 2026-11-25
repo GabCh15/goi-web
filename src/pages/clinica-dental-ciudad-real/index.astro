@@ -1,0 +1,188 @@
+---
+/**
+ * Página local: /clinica-dental-ciudad-real/
+ *
+ * Es la página que compite por la búsqueda de mapa. Publica el NAP, cómo llegar
+ * en texto —sin iframe de mapas ni coordenadas, que no están verificadas—, qué
+ * hace distinta a esta clínica y los cuatro silos.
+ *
+ * Honestidad de datos: la dirección y el teléfono salen de
+ * `src/data/clinic.ts`; los puntos de referencia, el aparcamiento, el
+ * transporte público y el código postal no están confirmados, así que aparecen
+ * como `[DATO REAL PENDIENTE]` con su motivo en un comentario, nunca inventados.
+ *
+ * JSON-LD: `MedicalWebPage` de la fábrica compartida. No se vuelve a declarar el
+ * nodo `Dentist` (`/#dentist`): esta página solo lo referencia por `@id` desde
+ * `about`, igual que hacen las páginas de servicio.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import NapBlock from '../../components/NapBlock.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import TreatmentCards from '../../components/TreatmentCards.astro';
+import { clinic } from '../../data/clinic';
+import { generateMedicalWebPageSchema } from '../../lib/seo';
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+const title = `Clínica dental en ${clinic.address.city}: dónde estamos`;
+const description =
+  `${clinic.name}, en ${clinic.address.street}, ${clinic.address.city}: cómo llegar, qué tratamos ` +
+  'y por qué hay una sola sede. Teléfono directo, sin formularios.';
+
+const trail = [
+  { name: 'Inicio', href: '/' },
+  { name: `Clínica dental en ${clinic.address.city}`, href: '/clinica-dental-ciudad-real/' },
+];
+
+// Rutas relativas visibles, URLs absolutas para el `BreadcrumbList`.
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+
+const jsonLd = [
+  generateMedicalWebPageSchema(site.href, {
+    path: '/clinica-dental-ciudad-real/',
+    name: title,
+    description,
+  }),
+];
+
+const differences = [
+  {
+    title: 'Una sede, la misma clínica',
+    text: 'No hay delegaciones ni consultas en otros municipios que se anuncian con nuestro nombre: lo que ves aquí es lo único que hay, y el teléfono siempre lleva al mismo sitio.',
+  },
+  {
+    title: 'El diagnóstico va antes del presupuesto',
+    text: 'No damos precio de un tratamiento sin explorar y, si hace falta, pedir pruebas. Un presupuesto que no se apoya en nada no es un precio, es una estimación que luego cambia.',
+  },
+  {
+    title: 'El contenido clínico lo firma un dentista',
+    text: `Cada página de tratamiento de este sitio indica que la revisa ${clinic.doctor.name}. Si algo no está indicado en tu caso, te lo decimos en la consulta.`,
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={new URL('/clinica-dental-ciudad-real/', site).href}
+  jsonLd={jsonLd}
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="on-field mt-4 bg-field">
+    <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <h1 class="font-display text-3xl text-field-text sm:text-4xl">
+        Clínica dental en {clinic.address.city}, con una sola sede
+      </h1>
+      <p class="mt-4 max-w-2xl text-field-muted">
+        Estamos en {clinic.address.street}, {clinic.address.city}. Si
+        necesitas una cita, el camino más corto es llamar: te atiende una persona
+        del equipo, no una máquina.
+      </p>
+      <a
+        href={`tel:${clinic.phoneTel}`}
+        class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-semibold text-ink transition hover:bg-tint"
+      >
+        Llamar al {clinic.phone}
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <NapBlock />
+
+    <section aria-label="Cómo llegar" class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">Cómo llegar</h2>
+      <p class="mt-3 text-muted">
+        La dirección exacta es {clinic.address.street}, {clinic.address.city}.
+        Aquí no verás un mapa incrustado: no hay coordenadas verificadas, y un
+        mapa mal puesto lleva a la puerta equivocada.
+      </p>
+      <ul class="mt-5 space-y-3">
+        <li class="rounded-card border border-line bg-tint p-5">
+          <p class="font-semibold text-ink">Puntos de referencia</p>
+          <p class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Indica aquí una referencia urbana comprobada
+            (una plaza, un edificio o una parada conocida junto a la calle
+            Alamillo Alto).
+            {/* motivo: no hay referencias verificadas del entorno de la clínica; describir una calle o un comercio que no hemos comprobado puede desviar a quien viene de fuera. */}
+          </p>
+        </li>
+        <li class="rounded-card border border-line bg-tint p-5">
+          <p class="font-semibold text-ink">Aparcamiento</p>
+          <p class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Zona de aparcamiento y distancia al local.
+            {/* motivo: no está confirmado si hay aparcamiento propio, zona azul o un parking cercano; prometerlo es un dato falso si no existe. */}
+          </p>
+        </li>
+        <li class="rounded-card border border-line bg-tint p-5">
+          <p class="font-semibold text-ink">En transporte público</p>
+          <p class="mt-1 text-muted">
+            [DATO REAL PENDIENTE] Líneas y paradas de autobús y su distancia a la
+            clínica.
+            {/* motivo: no hay líneas ni paradas comprobadas; una combinación inventada deja a la persona en otro barrio. */}
+          </p>
+        </li>
+      </ul>
+      <p class="mt-5 text-muted">
+        Si vienes de otra localidad y necesitas orientarte, llámanos al{' '}
+        <a href={`tel:${clinic.phoneTel}`} class="text-link hover:underline">
+          {clinic.phone}
+        </a>{' '}
+        y te explicamos cómo llegar de viva voz.
+      </p>
+    </section>
+
+    <section aria-label="Qué nos diferencia" class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">Qué hace distinta a esta clínica</h2>
+      <div class="mt-6 space-y-4">
+        {
+          differences.map((item) => (
+            <article class="rounded-card border border-line bg-tint p-5">
+              <h3 class="font-display text-lg">{item.title}</h3>
+              <p class="mt-2 text-sm text-muted">{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <TreatmentCards heading="Qué tratamos" />
+
+    <section aria-label="Quién te atiende" class="mx-auto max-w-3xl px-6 pb-12">
+      <h2 class="font-display text-2xl">Quién te atiende</h2>
+      <div class="mt-5 rounded-card border border-line bg-tint p-6">
+        <p class="font-display text-lg font-semibold text-ink">{clinic.doctor.name}</p>
+        <p class="mt-1 text-muted">{clinic.legalName}</p>
+        <p class="mt-3 text-muted">
+          Revisa el contenido clínico de este sitio y firma cada página de
+          tratamiento.
+        </p>
+        <a
+          href={`/equipo/${clinic.doctor.slug}/`}
+          class="mt-4 inline-block font-semibold text-link hover:underline"
+        >
+          Ver la ficha del doctor
+        </a>
+      </div>
+    </section>
+
+    <CtaBand
+      title="Pide una cita por teléfono"
+      text={`No hay formulario: llámanos al ${clinic.phone} y te preguntamos qué te pasa y desde cuándo para darte cita.`}
+      href={`tel:${clinic.phoneTel}`}
+      label={`Llamar al ${clinic.phone}`}
+    />
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
