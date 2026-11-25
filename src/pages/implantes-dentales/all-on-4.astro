@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the implants silo: /implantes-dentales/all-on-4/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'implantes-all-on-4');
+if (!entry) {
+  throw new Error('Falta el contenido services/implantes-all-on-4.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

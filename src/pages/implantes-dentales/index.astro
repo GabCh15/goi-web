@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the implants silo: /implantes-dentales/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'implantes-dentales');
+if (!entry) {
+  throw new Error('Falta el contenido services/implantes-dentales.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />
