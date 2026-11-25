@@ -126,7 +126,8 @@ jobs:
             /*) ;;
             *) echo "ERROR: VPS_PATH tiene que ser una ruta absoluta ('$VPS_PATH')" >&2; exit 1 ;;
           esac
-          [ -d "$VPS_PATH" ] || { echo "ERROR: VPS_PATH no existe en el servidor ('$VPS_PATH')" >&2; exit 1; }
+          [ -d "$VPS_PATH" ] || mkdir -p "$VPS_PATH"
+          [ -d "$VPS_PATH" ] || { echo "ERROR: no se pudo crear VPS_PATH ('$VPS_PATH')" >&2; exit 1; }
           [ -w "$VPS_PATH" ] || { echo "ERROR: $USER no puede escribir en VPS_PATH ('$VPS_PATH')" >&2; exit 1; }
           echo "servidor listo para publicar en $VPS_PATH"
           REMOTO
