@@ -1,6 +1,19 @@
-User-agent: *
-Allow: /
+# robots.txt — exposición temporal SIN indexar.
+#
+# Decisión del dueño: el sitio se publica en el subdominio de prueba para
+# revisarlo, pero todavía no se pide indexación. Mientras dure, este fichero
+# bloquea todo el rastreo.
+#
+# Sin línea `Sitemap:` a propósito: anunciar un sitemap mientras todas las
+# páginas piden `noindex` es una invitación contradictoria, y el sitemap lo
+# genera igual `@astrojs/sitemap` para el día que se abra la indexación.
+#
+# El bloqueo no depende sólo de este fichero: cada página lleva además
+# `<meta name="robots" content="noindex, nofollow">` desde `BaseLayout` (ver
+# `src/lib/indexing.ts`) y `tests/noindex.test.mjs` audita las dos capas en el
+# build. Para abrir la indexación hay que cambiar las dos y reponer aquí
+# `Sitemap: <SITE>/sitemap-index.xml`; la lista está en el README,
+# «Exposición temporal sin indexar».
 
-# Debe coincidir con la constante `SITE` de astro.config.mjs (TODO(dominio)).
-# @astrojs/sitemap genera sitemap-index.xml en la raíz del build.
-Sitemap: https://goi.example.com/sitemap-index.xml
+User-agent: *
+Disallow: /

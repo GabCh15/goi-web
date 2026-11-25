@@ -6,13 +6,13 @@ import tailwind from '@tailwindcss/vite';
 
 // TODO(dominio): este es el ÚNICO lugar del repo donde vive el dominio.
 // Toda canónica, entrada del sitemap, URL de Open Graph y destino de
-// `public/_redirects` se deriva de este valor. Al confirmar el dominio real,
-// se cambia acá y en `public/robots.txt` (la línea `Sitemap:`) y en ningún
-// otro sitio.
-// Dominio de MUESTRA: el real no está definido todavía. Al confirmarlo se cambia
-// acá, en src/data/clinic.ts (url) y en public/robots.txt; los tests fallan si
-// divergen.
-export const SITE = 'https://goi.example.com';
+// `public/_redirects` se deriva de este valor.
+// Hoy es el SUBDOMINIO DE PRUEBA: el sitio se expone ahí sólo para revisión,
+// sin indexar (ver `src/lib/indexing.ts` y el README, «Exposición temporal sin
+// indexar»). Al confirmar el dominio real de producción se cambia acá; es el
+// único sitio donde se escribe el dominio, y los tests fallan si el build
+// anuncia otro.
+export const SITE = 'https://prueba-goi-seo.publiparadentistas.com';
 
 // https://astro.build/config
 export default defineConfig({
@@ -34,6 +34,11 @@ export default defineConfig({
       // placeholders: anunciarlas en el sitemap sería pedir indexación de lo que
       // la propia página rechaza. Al aprobar los textos reales se quita el
       // `noindex` y se saca la ruta de esta lista.
+      //
+      // Mientras dure la exposición temporal (`TEMPORARY_NOINDEX`) todo el sitio
+      // pide `noindex`, así que además `public/robots.txt` NO anuncia este
+      // sitemap: se genera para el día que se abra la indexación, pero no se
+      // invita a nadie a leerlo. `tests/noindex.test.mjs` lo comprueba.
       filter: (page) =>
         !['/aviso-legal/', '/privacidad/', '/cookies/']
           .includes(new URL(page).pathname),

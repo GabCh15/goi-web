@@ -5,10 +5,14 @@
  * - Sin analytics, sin scripts de terceros y sin fuentes remotas.
  * - El dominio sale siempre de `Astro.site` (constante `SITE` de
  *   `astro.config.mjs`); aquí no hay ninguna URL absoluta escrita a mano.
+ * - Este es el ÚNICO `<head>` del sitio. El `noindex` de la exposición temporal
+ *   (`TEMPORARY_NOINDEX`, en `src/lib/indexing.ts`) se aplica aquí, así que
+ *   ninguna página puede publicarse sin él por olvidarse de un prop.
  * - `jsonLd` acepta un schema o un array; las migas de pan (`breadcrumbs`) se
  *   convierten solas en `BreadcrumbList`.
  */
 import '../styles/global.css';
+import { TEMPORARY_NOINDEX } from '../lib/indexing';
 import {
   generateBreadcrumbSchema,
   generateMetaTags,
@@ -50,7 +54,16 @@ if (!site) {
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
 
 const metaTags = generateMetaTags(
-  { title, description, canonical: canonicalUrl, ogImage, ogType, noindex },
+  {
+    title,
+    description,
+    canonical: canonicalUrl,
+    ogImage,
+    ogType,
+    // El interruptor global gana: aunque una página pase `noindex={false}`,
+    // mientras el sitio esté en exposición temporal no se pide indexación.
+    noindex: TEMPORARY_NOINDEX || noindex,
+  },
   site.href,
 );
 

@@ -120,8 +120,9 @@ export const clinic: Clinic = {
   nif: null,
   // motivo: dominio de producción sin confirmar. El build no usa este campo: la
   // fábrica de `src/lib/seo.ts` deriva toda URL absoluta de `site`, que hoy es el
-  // dominio de MUESTRA `https://goi.example.com` (`astro.config.mjs`). Cuando el
-  // humano confirme el dominio real, se cambia `SITE` y `public/robots.txt`.
+  // subdominio de PRUEBA `https://prueba-goi-seo.publiparadentistas.com`
+  // (`astro.config.mjs`). Cuando el humano confirme el dominio real, se cambia
+  // `SITE` y nada más: es el único sitio donde vive el dominio.
   url: null,
   address: {
     street: 'Calle Alamillo Alto 4, local 2',

@@ -16,8 +16,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  ROOT,
   distDir,
-  readRobotsSitemaps,
   readSite,
   readSitemapLocations,
 } from './helpers/site.mjs';
@@ -361,18 +361,17 @@ test(`el sitemap lista exactamente las ${INDEXABLE_ROUTES.length} URLs indexable
   );
 });
 
-test('robots.txt anuncia sitemap-index.xml en el dominio de SITE', () => {
-  const site = readSite();
+test('el robots.txt del build es el de public/, sin reescrituras', () => {
   const { dist } = pages();
-  const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
-  const sitemaps = readRobotsSitemaps(robots);
-  assert.deepEqual(
-    sitemaps,
-    [`${site}/sitemap-index.xml`],
-    `public/robots.txt (copiado a dist/) debe anunciar exactamente ` +
-      `\`Sitemap: ${site}/sitemap-index.xml\` y anuncia [${sitemaps.join(', ')}]. ` +
-      'Es el único sitio fuera de astro.config.mjs donde se escribe el dominio: si cambió ' +
-      'uno y no el otro, los buscadores leen un sitemap que no corresponde.',
+  const built = readFileSync(join(dist, 'robots.txt'), 'utf8');
+  const source = readFileSync(join(ROOT, 'public', 'robots.txt'), 'utf8');
+  assert.equal(
+    built,
+    source,
+    'El robots.txt publicado no es el de public/robots.txt. Es un fichero estático que se ' +
+      'copia tal cual: si algo lo reescribe, el bloqueo del rastreo que audita ' +
+      'tests/noindex.test.mjs puede no ser el que se publica. Repón la copia o quita quien lo ' +
+      'reescribe.',
   );
 });
 
