@@ -1,0 +1,26 @@
+# Fuente única de las redirecciones heredadas de la clínica.
+#
+# Las landings vivas de GOI están hoy en `clinicas/apps` bajo este mismo dominio
+# (`/estetica`, `/alineadores`, `/implantes`, `/peques`), y `/alineadores` es la
+# página de destino de la campaña de alineadores en Meta. Cuando este sitio tome
+# el dominio, esas rutas tienen que seguir respondiendo: un anuncio activo que
+# cae en un 404 es dinero quemado.
+#
+# Los destinos deben existir en el build. `tests/redirects.test.mjs` lo verifica:
+# si alguien renombra una ruta, el test falla antes de que el 301 quede apuntando
+# al vacío.
+#
+# Formato Cloudflare Pages (`origen destino código`). El hosting definitivo
+# todavía no está confirmado: si termina siendo el mismo VPS con Caddy que sirve
+# Fades, este archivo se traduce a un fragmento de Caddy generado, igual que
+# `clinicas/fades/web/scripts/gen-caddy-redirects.mjs`. No editar el fragmento a
+# mano en el servidor.
+
+/estetica        /estetica-dental/         301
+/estetica/*      /estetica-dental/         301
+/alineadores     /alineadores-invisibles/  301
+/alineadores/*   /alineadores-invisibles/  301
+/implantes       /implantes-dentales/      301
+/implantes/*     /implantes-dentales/      301
+/peques          /odontopediatria/         301
+/peques/*        /odontopediatria/         301

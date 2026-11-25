@@ -118,17 +118,19 @@ export const clinic: Clinic = {
   legalName: 'Grupo Odontológico Integral',
   // motivo: NIF/CIF no verificado en ninguna fuente de la clínica.
   nif: null,
-  // motivo: el dominio final no está confirmado; el placeholder vive en
-  // `astro.config.mjs` (constante `SITE`) hasta que se resuelva.
-  url: null,
+  // Dominio verificado: es el que sirven las landings vivas de la clínica
+  // (`clinicas/apps/campaigns/clinicas/goi.yaml`, dominio de las campañas de
+  // Meta). Tiene que coincidir con `SITE` en `astro.config.mjs`; los tests lo
+  // comprueban y fallan si divergen.
+  url: 'https://goi.publiparadentistas.com',
   address: {
     street: 'Calle Alamillo Alto 4, local 2',
     city: 'Ciudad Real',
     countryCode: 'ES',
-    // motivo: provincia no confirmada más allá de la ciudad.
-    province: null,
-    // motivo: código postal no confirmado.
-    postalCode: null,
+    // Provincia del registro de OpenStreetMap para esta calle (ISO3166-2 ES-CR).
+    province: 'Ciudad Real',
+    // Código postal del registro de OpenStreetMap para esta calle.
+    postalCode: '13001',
   },
   phone: '+34 687 559 836',
   phoneTel: '+34687559836',
@@ -136,8 +138,11 @@ export const clinic: Clinic = {
   whatsapp: null,
   // motivo: email de contacto no verificado.
   email: null,
-  // motivo: coordenadas no verificadas.
-  geo: null,
+  // Centroide de la calle en OpenStreetMap (way 66650277). NO es el portal
+  // exacto: OSM no tiene el número 4 de esta vía, devuelve la calle entera.
+  // Sirve para que el schema sitúe la clínica en la calle correcta y no en otra
+  // ciudad; reemplazar por el pin exacto cuando la clínica lo confirme.
+  geo: { latitude: 38.9848439, longitude: -3.9315934 },
   // motivo: horario no confirmado por la clínica.
   hours: null,
   areaServed: ['Ciudad Real'],
