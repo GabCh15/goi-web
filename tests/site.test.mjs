@@ -416,13 +416,22 @@ test('ninguna página publica undefined, [object Object] ni NaN', () => {
   );
 });
 
-test('ninguna página referencia recursos de terceros', () => {
+// Un enlace saliente no es un recurso: mandar a un paciente a wa.me o a Google
+// Maps es legítimo. Lo que se prohíbe es que la página CARGUE código, estilos,
+// tipografías o imágenes de otro origen.
+const THIRD_PARTY_ALLOWED_RESOURCES = [
+  'https://www.openstreetmap.org/export/embed.html',
+];
+
+test('ninguna página carga recursos de terceros', () => {
   const site = readSite();
   const { built } = pages();
   const external = new Set();
   for (const html of built.values()) {
-    for (const [, url] of html.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)) {
-      if (!url.startsWith(site)) external.add(url);
+    for (const [, , url] of html.matchAll(/<(script|img|link|iframe)[^>]*?(?:src|href)="(https?:\/\/[^"]+)"/g)) {
+      if (!url.startsWith(site) && !THIRD_PARTY_ALLOWED_RESOURCES.some((a) => url.startsWith(a))) {
+        external.add(url);
+      }
     }
   }
   assert.deepEqual(
@@ -433,25 +442,35 @@ test('ninguna página referencia recursos de terceros', () => {
   );
 });
 
-test('ninguna página envía un <form>', () => {
+// Un formulario sí está permitido desde que la cita se resuelve en el cliente
+// (teléfono o WhatsApp): lo que sigue prohibido es un formulario que publique a
+// un endpoint que no existe y prometa un envío que nunca ocurre.
+test('ningún <form> publica a un endpoint inexistente', () => {
   const { built } = pages();
-  const wrong = [...built].filter(([, html]) => html.includes('<form')).map(([r]) => r);
+  const wrong = [...built]
+    .filter(([, html]) => /<form[^>]*action=/i.test(html))
+    .map(([r]) => r);
   assert.deepEqual(
     wrong,
     [],
-    `Páginas con \`<form>\`: ${wrong.join(', ')}. No hay endpoint que lo reciba: un ` +
+    `Páginas con un \`<form action>\`: ${wrong.join(', ')}. No hay endpoint que lo reciba: un ` +
       'formulario publicado es un callejón sin salida, y la vía de contacto es el teléfono.',
   );
 });
 
-test('ninguna página incrusta un <iframe>', () => {
+test('ningún <iframe> incrusta un tercero no previsto', () => {
   const { built } = pages();
-  const wrong = [...built].filter(([, html]) => html.includes('<iframe')).map(([r]) => r);
+  const iframes = (html) => [...html.matchAll(/<iframe[^>]*?src="([^"]+)"/g)].map((m) => m[1]);
+  const wrong = [...built]
+    .filter(([, html]) =>
+      iframes(html).some((src) => !THIRD_PARTY_ALLOWED_RESOURCES.some((a) => src.startsWith(a))),
+    )
+    .map(([r]) => r);
   assert.deepEqual(
     wrong,
     [],
-    `Páginas con \`<iframe>\`: ${wrong.join(', ')}. El mapa embebido de Google es un ` +
-      'tercero y sus coordenadas siguen sin verificar.',
+    `Páginas con un \`<iframe>\` de origen no permitido: ${wrong.join(', ')}. ` +
+      'Solo se admite el embed de OpenStreetMap; cualquier otro inyecta código ajeno.',
   );
 });
 

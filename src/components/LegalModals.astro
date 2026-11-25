@@ -1,0 +1,45 @@
+---
+/**
+ * Modal legal de la home: el que abre el pie para «Aviso Legal», «Política de
+ * Privacidad» y «Política de Cookies».
+ *
+ * Es el bloque de la referencia: un único diálogo cuyo título cambia según el
+ * botón pulsado, con el mismo párrafo de responsabilidad y el botón
+ * «Entendido». Los botones del pie y los de cierre se enganchan por
+ * `data-legal-modal` / `data-close-legal` desde el script único de la página
+ * (sin `onclick` inline, que no ve funciones de un módulo).
+ */
+---
+
+<div
+  id="legal-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="legal-modal-title"
+  class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-goi-petrol/75 backdrop-blur-sm"
+>
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+    <button
+      type="button"
+      data-close-legal
+      aria-label="Cerrar"
+      class="absolute top-5 right-5 w-9 h-9 rounded-full bg-goi-surface text-goi-petrol flex items-center justify-center"
+    >
+      ✕
+    </button>
+    <h3 id="legal-modal-title" class="font-display font-extrabold text-xl text-goi-petrol mb-3"></h3>
+    <p class="text-sm text-slate-600 leading-relaxed mb-4">
+      <strong>Clínica Dental GOI (Grupo Odontológico Integral)</strong>, ubicada en Calle Alamillo
+      Alto, 4, Local 2, 13002 Ciudad Real, garantiza la confidencialidad y protección de los datos
+      personales facilitados por sus pacientes conforme al Reglamento General de Protección de Datos
+      (RGPD) y la normativa sanitaria vigente en Castilla-La Mancha.
+    </p>
+    <button
+      type="button"
+      data-close-legal
+      class="w-full py-3 rounded-xl bg-goi-petrol text-white font-bold text-sm"
+    >
+      Entendido
+    </button>
+  </div>
+</div>

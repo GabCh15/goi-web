@@ -1,319 +1,197 @@
 ---
 /**
- * Bloque de cita: formulario sin endpoint, con validación y dos salidas.
+ * Formulario de cita de la home: es la copia del formulario de la referencia.
  *
- * Decisión de partida (la del repositorio): el sitio es estático y no tiene
- * servidor que reciba envíos. Un formulario que traga datos y contesta «gracias,
- * te llamamos» es una mentira. Por eso aquí NO hay `<form>` —la invariante
- * `tests/site.test.mjs` prohíbe publicar uno— y no hay mensaje de éxito: el
- * botón compone el mensaje y abre un canal real.
+ * No tiene `action` ni endpoint (`tests/site.test.mjs` prohíbe un `<form>`
+ * publicando a un servidor que no existe): la solicitud se resuelve en el
+ * cliente. Al enviar, valida nombre, teléfono y consentimiento y muestra el
+ * panel de confirmación; el segundo botón compone el mensaje y abre WhatsApp
+ * con los datos ya escritos. Todo el comportamiento vive en el script único de
+ * `index.astro`.
  *
- * Dos salidas, elegidas en tiempo de build:
- * - `clinic.whatsapp` con valor → botón que abre `https://wa.me/<whatsapp>` con
- *   el mensaje ya escrito (tratamiento + franja preferida).
- * - `clinic.whatsapp` es `null` (hoy lo es, número sin confirmar) → el botón es
- *   un enlace `tel:` al teléfono de `clinic.phoneTel`, con el aviso de que el
- *   WhatsApp está pendiente de confirmación. Ningún número se escribe a mano.
- *
- * Validación antes de salir: nombre ≥ 3, teléfono de 9 cifras (se admite el
- * prefijo 34 y se ignoran espacios y guiones) y consentimiento marcado. Los
- * errores se anuncian con `role="alert"` y `aria-invalid`, y el foco va al
- * primer campo que falla. Sin JavaScript, el enlace `tel:` sigue funcionando:
- * degrada a una llamada, nunca a un callejón sin salida.
- *
- * Contraste: la tarjeta es blanca, así que etiquetas y errores van en
- * `--color-ink` / `--color-muted`; el botón se rellena con `--color-field-deep`
- * y etiqueta blanca (9.71:1). El rojo de error es el del sistema del navegador
- * solo para el borde; el texto sigue en tinta para no bajar de contraste.
+ * Opciones de tratamiento: las de la referencia menos «Sedación Consciente»,
+ * que está retirada del sitio. El `value` de cada opción es el `selectValue`
+ * de la tarjeta de tratamiento (`TreatmentGrid.astro`), que es lo que el botón
+ * «Pedir cita» de la tarjeta selecciona.
  */
-import { clinic } from '../data/clinic';
-
-/** Mismo orden y etiquetas que la rejilla de tratamientos y los silos reales. */
 const treatments = [
-  'Implantes dentales',
-  'Prótesis dentales',
-  'Falta de dientes',
-  'Estética dental',
-  'Ortodoncia y alineadores',
-  'Tratamiento de encías',
+  'Primera Visita / Revisión General',
+  'Implantología y Carga Inmediata',
+  'Prótesis y Laboratorio CAD-CAM',
+  'Estética Dental y Diseño de Sonrisa',
+  'Ortodoncia (Invisible / Convencional)',
+  'Periodoncia y Endodoncia',
   'Odontopediatría',
-  'No lo sé todavía',
 ];
 
-const times = ['Mañana', 'Tarde', 'Me es indiferente'];
-
-const telHref = `tel:${clinic.phoneTel}`;
-/**
- * Prefijo `wa.me` ya construido, o `null`. Hoy es `null` (`clinic.whatsapp`),
- * así que el número no se escribe en ninguna parte: la base sale de los datos.
- */
-const whatsappUrl = clinic.whatsapp
-  ? `https://wa.me/${clinic.whatsapp.replace(/\D/g, '')}`
-  : null;
-const hasWhatsapp = whatsappUrl !== null;
+const times = [
+  'Mañanas (9:00 - 14:00)',
+  'Tardes (15:00 - 21:00)',
+  'Viernes Mediodía (hasta 17:00)',
+  'Sábado Mañana (10:00 - 14:00)',
+  'Urgencia Dental (Lo antes posible)',
+];
 ---
 
-<div
-  class="rounded-card border border-line bg-paper p-6 text-ink sm:p-8"
-  data-appointment
-  data-appointment-tel={telHref}
-  data-appointment-whatsapp={whatsappUrl ?? ''}
-  data-appointment-clinic={clinic.name}
->
-  <div>
-    <label for="cita-nombre" class="block font-display text-sm font-semibold text-ink">
-      Nombre
-    </label>
-    <input
-      id="cita-nombre"
-      name="nombre"
-      type="text"
-      autocomplete="name"
-      required
-      aria-describedby="cita-nombre-error"
-      class="mt-1.5 w-full rounded-button border border-line bg-paper px-3 py-2.5 text-ink placeholder:text-muted"
-      placeholder="Cómo te llamas"
-    />
-    <p id="cita-nombre-error" class="mt-1.5 text-sm font-medium text-ink" role="alert" hidden></p>
-  </div>
-
-  <div class="mt-4">
-    <label for="cita-telefono" class="block font-display text-sm font-semibold text-ink">
-      Teléfono
-    </label>
-    <input
-      id="cita-telefono"
-      name="telefono"
-      type="tel"
-      inputmode="tel"
-      autocomplete="tel"
-      required
-      aria-describedby="cita-telefono-error cita-telefono-ayuda"
-      class="mt-1.5 w-full rounded-button border border-line bg-paper px-3 py-2.5 text-ink placeholder:text-muted"
-      placeholder="9 cifras"
-    />
-    <p id="cita-telefono-ayuda" class="mt-1 text-sm text-muted">
-      Solo se usa para localizarte si la llamada se corta.
-    </p>
-    <p id="cita-telefono-error" class="mt-1.5 text-sm font-medium text-ink" role="alert" hidden></p>
-  </div>
-
-  <div class="mt-4 grid gap-4 sm:grid-cols-2">
-    <div>
-      <label for="cita-tratamiento" class="block font-display text-sm font-semibold text-ink">
-        Tratamiento
-      </label>
-      <select
-        id="cita-tratamiento"
-        name="tratamiento"
-        class="mt-1.5 w-full rounded-button border border-line bg-paper px-3 py-2.5 text-ink"
-      >
-        {
-          treatments.map((treatment) => (
-            <option value={treatment}>{treatment}</option>
-          ))
-        }
-      </select>
-    </div>
-
-    <div>
-      <label for="cita-franja" class="block font-display text-sm font-semibold text-ink">
-        Te viene mejor
-      </label>
-      <select
-        id="cita-franja"
-        name="franja"
-        class="mt-1.5 w-full rounded-button border border-line bg-paper px-3 py-2.5 text-ink"
-      >
-        {
-          times.map((time) => (
-            <option value={time}>{time}</option>
-          ))
-        }
-      </select>
-    </div>
-  </div>
-
-  <div class="mt-5">
-    <div class="flex items-start gap-3">
-      <input
-        id="cita-consentimiento"
-        name="consentimiento"
-        type="checkbox"
-        required
-        aria-describedby="cita-consentimiento-error"
-        class="mt-1 h-4 w-4 shrink-0"
-      />
-      <label for="cita-consentimiento" class="text-sm text-ink">
-        Autorizo a {clinic.name} a usar estos datos para gestionar mi cita, según la
-        <a href="/privacidad/" class="font-semibold text-link underline decoration-accent decoration-2 underline-offset-2">
-          política de privacidad
-        </a>.
-      </label>
-    </div>
-    <p
-      id="cita-consentimiento-error"
-      class="mt-1.5 text-sm font-medium text-ink"
-      role="alert"
-      hidden
+<div class="lg:col-span-7 bg-goi-surface p-6 sm:p-10 rounded-3xl border border-slate-200/70 shadow-soft">
+  <div class="mb-8">
+    <span
+      class="inline-block text-xs font-bold uppercase tracking-widest text-goi-cyan-dark bg-white px-3.5 py-1.5 rounded-full mb-3 shadow-sm"
     >
+      Reserva Online Rápida
+    </span>
+    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-goi-petrol mb-2">
+      Solicita tu cita previa en Clínica Dental GOI
+    </h2>
+    <p class="text-sm sm:text-base text-slate-600">
+      Déjanos tus datos y nuestro equipo de recepción en Ciudad Real te confirmará tu cita lo
+      antes posible.
     </p>
   </div>
 
-  <!--
-    Antes de pulsar: qué va a pasar y qué no. El orden es el de la referencia
-    (aviso → acción), no el de un mensaje de éxito que no existe.
-  -->
-  <p class="mt-6 rounded-card border border-line bg-tint p-4 text-sm text-ink">
-    {
-      hasWhatsapp ? (
-        <>
-          Al pulsar, se abrirá <strong>WhatsApp</strong> con el mensaje ya escrito (tu nombre,
-          el tratamiento y la franja que prefieres). Nada se envía hasta que le des a enviar
-          dentro de WhatsApp: esta página no tiene servidor que reciba los datos.
-        </>
-      ) : (
-        <>
-          Al pulsar, se abrirá el <strong>marcador del teléfono</strong> con el número de la
-          clínica. Lo que escribas aquí no se envía a ningún servidor: te sirve de guion para
-          contar qué te pasa y cuándo te viene mejor.
-        </>
-      )
-    }
-  </p>
+  <form id="appointment-form" class="space-y-5" novalidate>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label
+          for="patient-name"
+          class="block text-xs font-bold uppercase tracking-wider text-goi-petrol mb-2"
+          >Nombre y Apellidos *</label
+        >
+        <input
+          type="text"
+          id="patient-name"
+          name="name"
+          required
+          placeholder="Ej. Laura Sánchez"
+          class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-goi-petrol text-sm focus:outline-none focus:border-goi-cyan-dark focus:ring-2 focus:ring-goi-cyan/20 transition-all"
+        />
+      </div>
+      <div>
+        <label
+          for="patient-phone"
+          class="block text-xs font-bold uppercase tracking-wider text-goi-petrol mb-2"
+          >Teléfono / WhatsApp *</label
+        >
+        <input
+          type="tel"
+          id="patient-phone"
+          name="phone"
+          required
+          placeholder="Ej. 600 123 456"
+          class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-goi-petrol text-sm focus:outline-none focus:border-goi-cyan-dark focus:ring-2 focus:ring-goi-cyan/20 transition-all"
+        />
+      </div>
+    </div>
 
-  {
-    hasWhatsapp ? (
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <label
+          for="treatment-select"
+          class="block text-xs font-bold uppercase tracking-wider text-goi-petrol mb-2"
+          >Tratamiento de interés</label
+        >
+        <select
+          id="treatment-select"
+          name="treatment"
+          class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-goi-petrol text-sm focus:outline-none focus:border-goi-cyan-dark focus:ring-2 focus:ring-goi-cyan/20 transition-all"
+        >
+          {treatments.map((treatment) => <option value={treatment}>{treatment}</option>)}
+        </select>
+      </div>
+      <div>
+        <label
+          for="time-preference"
+          class="block text-xs font-bold uppercase tracking-wider text-goi-petrol mb-2"
+          >Preferencia Horaria</label
+        >
+        <select
+          id="time-preference"
+          name="time"
+          class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-goi-petrol text-sm focus:outline-none focus:border-goi-cyan-dark focus:ring-2 focus:ring-goi-cyan/20 transition-all"
+        >
+          {times.map((time) => <option value={time}>{time}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label
+        for="patient-notes"
+        class="block text-xs font-bold uppercase tracking-wider text-goi-petrol mb-2"
+        >Motivo de consulta (Opcional)</label
+      >
+      <textarea
+        id="patient-notes"
+        name="notes"
+        rows="3"
+        placeholder="Cuéntanos brevemente cómo podemos ayudarte..."
+        class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-goi-petrol text-sm focus:outline-none focus:border-goi-cyan-dark focus:ring-2 focus:ring-goi-cyan/20 transition-all"
+      ></textarea>
+    </div>
+
+    <div class="flex items-start gap-2.5">
+      <input
+        type="checkbox"
+        id="privacy-check"
+        required
+        class="mt-1 w-4 h-4 rounded text-goi-cyan-dark focus:ring-goi-cyan-dark border-slate-300"
+      />
+      <label for="privacy-check" class="text-xs text-slate-500 leading-relaxed">
+        He leído y acepto la política de privacidad de Clínica Dental GOI para la gestión de mi
+        solicitud de cita médica.
+      </label>
+    </div>
+
+    <div
+      id="form-error"
+      class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium"
+      role="alert"
+    >
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+      <button
+        type="submit"
+        class="flex-1 bg-goi-cyan-dark hover:bg-goi-petrol text-white font-display font-bold text-sm sm:text-base py-4 px-6 rounded-2xl shadow-glow transition-all duration-300"
+      >
+        Confirmar Solicitud de Cita
+      </button>
       <button
         type="button"
-        data-appointment-trigger
-        class="mt-4 inline-flex w-full items-center justify-center rounded-button bg-field-deep px-6 py-3 font-display text-lg font-bold text-field-text transition hover:bg-ink"
+        id="send-whatsapp-form"
+        class="sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm py-4 px-5 rounded-2xl transition-colors"
       >
-        Enviar por WhatsApp
+        <span>Enviar por WhatsApp</span>
       </button>
-    ) : (
-      <a
-        href={telHref}
-        data-appointment-trigger
-        class="mt-4 inline-flex w-full items-center justify-center rounded-button bg-field-deep px-6 py-3 font-display text-lg font-bold text-field-text transition hover:bg-ink"
+    </div>
+  </form>
+
+  <div
+    id="form-success"
+    class="hidden bg-white p-8 rounded-3xl border-2 border-goi-cyan-dark text-center space-y-4"
+    role="status"
+  >
+    <div class="w-16 h-16 rounded-full bg-goi-cyan-light text-goi-cyan-dark flex items-center justify-center mx-auto">
+      <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <h3 class="font-display font-extrabold text-2xl text-goi-petrol">Solicitud lista para enviar</h3>
+    <p id="success-summary" class="text-sm text-slate-600 max-w-md mx-auto leading-relaxed"></p>
+    <div class="pt-2 flex flex-wrap justify-center gap-3">
+      <button
+        type="button"
+        id="reset-form-btn"
+        class="px-5 py-2.5 rounded-xl bg-goi-surface text-goi-petrol font-bold text-xs hover:bg-slate-200 transition-colors"
       >
-        Llamar al {clinic.phone}
+        Solicitar otra cita
+      </button>
+      <a
+        href="tel:+34926031381"
+        class="px-5 py-2.5 rounded-xl bg-goi-petrol text-white font-bold text-xs hover:bg-goi-cyan-dark transition-colors"
+      >
+        Llamar ahora: 926 03 13 81
       </a>
-    )
-  }
-
-  {
-    !hasWhatsapp && (
-      <p class="mt-3 text-sm text-muted">
-        El WhatsApp de la clínica está pendiente de confirmación, así que el botón llama por
-        teléfono. Cuando el número esté verificado, este mismo bloque abrirá WhatsApp con el
-        mensaje escrito.
-      </p>
-    )
-  }
-
-  <p class="mt-3 text-sm text-muted" role="status" aria-live="polite" data-appointment-status>
-  </p>
+    </div>
+  </div>
 </div>
-
-<script>
-  const panel = document.querySelector<HTMLElement>('[data-appointment]');
-
-  if (panel) {
-    const trigger = panel.querySelector<HTMLElement>('[data-appointment-trigger]');
-    const status = panel.querySelector<HTMLElement>('[data-appointment-status]');
-    const nameField = panel.querySelector<HTMLInputElement>('#cita-nombre');
-    const phoneField = panel.querySelector<HTMLInputElement>('#cita-telefono');
-    const treatmentField = panel.querySelector<HTMLSelectElement>('#cita-tratamiento');
-    const timeField = panel.querySelector<HTMLSelectElement>('#cita-franja');
-    const consentField = panel.querySelector<HTMLInputElement>('#cita-consentimiento');
-
-    const telHref = panel.dataset.appointmentTel ?? '';
-    const whatsappUrl = panel.dataset.appointmentWhatsapp ?? '';
-    const clinicName = panel.dataset.appointmentClinic ?? 'la clínica';
-
-    /** Panel de error de un campo, por id. */
-    const errorFor = (field: HTMLElement | null): HTMLElement | null => {
-      const id = field?.getAttribute('aria-describedby')?.split(' ')[0];
-      return id ? panel.querySelector<HTMLElement>(`#${id}`) : null;
-    };
-
-    const setError = (field: HTMLElement | null, message: string | null) => {
-      const box = errorFor(field);
-      if (field) field.setAttribute('aria-invalid', message ? 'true' : 'false');
-      if (!box) return;
-      box.textContent = message ?? '';
-      box.hidden = message === null;
-    };
-
-    /** 9 cifras, admitiendo el prefijo 34 y separadores. */
-    const phoneDigits = (value: string): string => {
-      const digits = value.replace(/\D/g, '');
-      return digits.length === 11 && digits.startsWith('34') ? digits.slice(2) : digits;
-    };
-
-    type Appointment = { name: string; phone: string; treatment: string; time: string };
-
-    const validate = (): Appointment | null => {
-      const name = nameField?.value.trim() ?? '';
-      const phone = phoneDigits(phoneField?.value ?? '');
-      const consent = consentField?.checked ?? false;
-
-      setError(nameField, name.length >= 3 ? null : 'Escribe tu nombre (al menos 3 letras).');
-      setError(
-        phoneField,
-        phone.length === 9 ? null : 'El teléfono tiene que tener 9 cifras (sin prefijo).',
-      );
-      setError(
-        consentField,
-        consent ? null : 'Marca la casilla para que podamos gestionar tu cita.',
-      );
-
-      const firstInvalid = !name || name.length < 3
-        ? nameField
-        : phone.length !== 9
-          ? phoneField
-          : !consent
-            ? consentField
-            : null;
-      if (firstInvalid) {
-        firstInvalid.focus();
-        return null;
-      }
-
-      return {
-        name,
-        phone,
-        treatment: treatmentField?.value ?? '',
-        time: timeField?.value ?? '',
-      };
-    };
-
-    trigger?.addEventListener('click', (event) => {
-      event.preventDefault();
-      const appointment = validate();
-      if (!appointment) {
-        if (status) status.textContent = 'Revisa los campos marcados.';
-        return;
-      }
-
-      if (whatsappUrl) {
-        const message =
-          `Hola, soy ${appointment.name}. Quiero pedir cita en ${clinicName}. ` +
-          `Tratamiento: ${appointment.treatment}. Preferencia horaria: ${appointment.time}. ` +
-          `Mi teléfono es ${appointment.phone}.`;
-        if (status) status.textContent = 'Abriendo WhatsApp con el mensaje escrito.';
-        window.open(
-          `${whatsappUrl}?text=${encodeURIComponent(message)}`,
-          '_blank',
-          'noopener',
-        );
-        return;
-      }
-
-      // Sin WhatsApp verificado: la salida es la llamada, con el número de la clínica.
-      if (status) status.textContent = `Abriendo el marcador: ${clinicName}.`;
-      window.location.href = telHref;
-    });
-  }
-</script>

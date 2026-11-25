@@ -1,320 +1,340 @@
 ---
 /**
- * Rejilla de tratamientos con filtro por área y ficha de detalle.
+ * Bloque de tratamientos de la home: filtros por área y ficha de detalle.
  *
- * Réplica interactiva de la referencia del cliente, pero con los SIETE silos
- * reales del sitio y su contenido propio:
+ * Los seis tratamientos son los de la referencia del cliente, con su copy
+ * literal y sus categorías (rehabilitación / estética / salud). La referencia
+ * tenía siete: «Sedación consciente» está retirada del sitio por decisión de la
+ * clínica, así que ni su tarjeta ni su objeto de datos existen. Por eso el
+ * filtro «Todos» cuenta 6.
  *
- * - La tarjeta enlaza a `servicePath(id)`, la tabla única de URLs de
- *   `src/lib/routes.ts`. Una ruta escrita a mano aquí sería un 404 silencioso.
- * - El texto de la tarjeta es el `description` del `.mdx` del silo, y la ficha
- *   añade sus dos primeros párrafos TAL CUAL (se limpian solo los marcadores de
- *   Markdown). Nada de copy nuevo: lo que la ficha cuenta es lo que responde la
- *   página de destino.
- * - El filtro por área (rehabilitación / estética / salud) es una clasificación
- *   de navegación, no una afirmación clínica: agrupa los silos por lo que
- *   resuelven. Sin JavaScript se ven los siete: el filtro solo esconde.
- * - La ficha es un `<dialog>` nativo (foco atrapado, `Esc` cierra), uno por
- *   tratamiento. No hay datos serializados a JSON: el contenido viaja en HTML,
- *   así que se lee igual aunque el script no llegue a ejecutarse, y la tarjeta
- *   sigue siendo un enlace real a la página del tratamiento.
- *
- * Contraste: los filtros activos se rellenan con `--color-field-deep` `#1F4A53`
- * y etiqueta blanca (9.71:1). No se usa `--color-field` como fondo de texto
- * pequeño: blanco sobre `#0E93A6` mide 3.66:1 y solo pasa como texto grande.
+ * Diferencias de forma con el HTML de referencia (el resultado visual es el
+ * mismo):
+ * - Las tarjetas se renderizan en el build, no se inyectan desde un array en el
+ *   navegador: así el HTML publicado ya trae los seis tratamientos (sin parpadeo
+ *   y legible sin JS) y el contenido vive en un único sitio.
+ * - La ficha de detalle es UNA sola, como en la referencia, pero su contenido
+ *   sale de bloques `hidden` pre-renderizados (`[data-treatment-detail]`) en vez
+ *   de un array en el script: el texto largo del tratamiento no se duplica.
+ * - Los botones no usan `onclick` inline: el script único de la página los
+ *   engancha por `data-*` (los `onclick` no ven funciones de un módulo).
  */
-import { getCollection } from 'astro:content';
-import { servicePath } from '../lib/routes';
-
-type Category = 'rehabilitacion' | 'estetica' | 'salud';
-
-const CATEGORY_LABEL: Record<Category, string> = {
-  rehabilitacion: 'Rehabilitación',
-  estetica: 'Estética',
-  salud: 'Salud',
-};
-
-const FILTERS: { id: Category | 'todos'; label: string }[] = [
-  { id: 'todos', label: 'Todos' },
-  { id: 'rehabilitacion', label: CATEGORY_LABEL.rehabilitacion },
-  { id: 'estetica', label: CATEGORY_LABEL.estetica },
-  { id: 'salud', label: CATEGORY_LABEL.salud },
-];
-
-interface Silo {
-  /** Id del contenido en `src/content/services/`. */
+interface Treatment {
   id: string;
-  /** Etiqueta de la tarjeta; por defecto, el `title` del silo. */
-  label?: string;
-  category: Category;
-  /** Enlaces de apoyo que solo aparecen en la ficha. */
-  extra?: { label: string; href: string }[];
+  category: 'rehabilitacion' | 'estetica' | 'salud';
+  categoryLabel: string;
+  title: string;
+  shortDesc: string;
+  fullDesc: string;
+  benefits: string[];
+  /** Valor que se selecciona en el `<select>` del formulario de cita. */
+  selectValue: string;
+  /** Contenido del `<svg>` de la tarjeta (trazos, sin el elemento raíz). */
+  icon: string;
 }
 
-/**
- * Los siete silos del sitio, en el orden de la página. `ortodoncia` y
- * `alineadores-invisibles` son dos silos con ruta propia; la tarjeta es la
- * puerta de ortodoncia y la ficha enlaza al de alineadores.
- */
-const SILOS: Silo[] = [
-  { id: 'implantes-dentales', category: 'rehabilitacion' },
-  { id: 'protesis-dentales', category: 'rehabilitacion' },
-  { id: 'falta-de-dientes', category: 'rehabilitacion' },
-  { id: 'estetica-dental', category: 'estetica' },
+const TREATMENTS: Treatment[] = [
+  {
+    id: 'implantologia',
+    category: 'rehabilitacion',
+    categoryLabel: 'Implantología Avanzada',
+    title: 'Implantología y Carga Inmediata',
+    shortDesc:
+      'Recupera tus dientes fijos con cirugía guiada por escáner 3D CBCT y posibilidad de dientes provisionales en el mismo día.',
+    fullDesc:
+      'Planificamos cada implante de forma tridimensional mediante tomografía computerizada CBCT para garantizar la máxima precisión y una recuperación rápida y mínimamente invasiva, dirigida por el Dr. Javier Martínez Balda.',
+    benefits: [
+      'Diagnóstico 3D CBCT de alta precisión y baja radiación.',
+      'Implantes biocompatibles de gama alta con garantía.',
+      'Protocolos de carga inmediata para recuperar estética y función desde el primer día.',
+    ],
+    selectValue: 'Implantología y Carga Inmediata',
+    icon:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>',
+  },
+  {
+    id: 'cadcam',
+    category: 'rehabilitacion',
+    categoryLabel: 'Laboratorio Propio',
+    title: 'Prótesis y Laboratorio CAD-CAM',
+    shortDesc:
+      'Diseño y fabricación digital de coronas, puentes y rehabilitaciones sobre implantes sin esperas ni intermediarios.',
+    fullDesc:
+      'Contar con laboratorio protésico propio con tecnología CAD-CAM nos permite controlar cada detalle estético y funcional, logrando ajustes micrométricos y reduciendo drásticamente los tiempos de entrega.',
+    benefits: [
+      'Escaneado intraoral digital sin pastas incómodas.',
+      'Ajuste perfecto y estética natural en circonio y disilicato de litio.',
+      'Comunicación directa inmediata entre el odontólogo y el técnico protésico.',
+    ],
+    selectValue: 'Prótesis y Laboratorio CAD-CAM',
+    icon:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>',
+  },
+  {
+    id: 'estetica',
+    category: 'estetica',
+    categoryLabel: 'Estética Dental',
+    title: 'Estética y Diseño de Sonrisa',
+    shortDesc:
+      'Carillas de porcelana o composite ultrafinas y blanqueamiento dental clínico para una sonrisa armónica y natural.',
+    fullDesc:
+      'Estudiamos las proporciones de tu rostro y sonrisa para diseñar tratamientos estéticos mínimamente invasivos que respetan la estructura natural de tus dientes.',
+    benefits: [
+      'Simulación digital previa del resultado de tu nueva sonrisa.',
+      'Carillas ultrafinas de alta resistencia y brillo natural.',
+      'Blanqueamiento clínico seguro que protege el esmalte dental.',
+    ],
+    selectValue: 'Estética Dental y Diseño de Sonrisa',
+    icon:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>',
+  },
   {
     id: 'ortodoncia',
-    label: 'Ortodoncia y alineadores',
     category: 'estetica',
-    extra: [{ label: 'Alineadores invisibles', href: servicePath('alineadores-invisibles') }],
+    categoryLabel: 'Ortodoncia Integral',
+    title: 'Ortodoncia Invisible y Convencional',
+    shortDesc:
+      'Alineadores transparentes removibles y ortodoncia de baja fricción para niños, adolescentes y adultos.',
+    fullDesc:
+      'Corregimos la alineación dental y la mordida mejorando tanto la estética de tu sonrisa como la salud articular y periodontal a largo plazo.',
+    benefits: [
+      'Alineadores transparentes cómodos, higiénicos y prácticamente imperceptibles.',
+      'Planificación digital 3D paso a paso de los movimientos dentales.',
+      'Opciones adaptadas a adultos y jóvenes en crecimiento.',
+    ],
+    selectValue: 'Ortodoncia (Invisible / Convencional)',
+    icon:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
   },
-  { id: 'tratamiento-encias', category: 'salud' },
-  { id: 'odontopediatria', category: 'salud' },
+  {
+    id: 'periodoncia',
+    category: 'salud',
+    categoryLabel: 'Conservación Dental',
+    title: 'Periodoncia y Endodoncia',
+    shortDesc:
+      'Cuidado especializado de encías y tratamientos conservadores avanzados para salvar tus dientes naturales.',
+    fullDesc:
+      'Prevenimos y tratamos la gingivitis y periodontitis para mantener el soporte sano de tus dientes, junto con técnicas de endodoncia rotatoria de alta precisión.',
+    benefits: [
+      'Diagnóstico periodontal completo y mantenimiento personalizado.',
+      'Endodoncia rotatoria indolora para conservar piezas dañadas.',
+      'Enfoque preventivo para evitar pérdidas dentales futuras.',
+    ],
+    selectValue: 'Periodoncia y Endodoncia',
+    icon:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+  },
+  {
+    id: 'odontopediatria',
+    category: 'salud',
+    categoryLabel: 'Salud Infantil',
+    title: 'Odontopediatría',
+    shortDesc:
+      'Atención cariñosa, preventiva y educativa desde la infancia para crear hábitos saludables sin miedo al dentista.',
+    fullDesc:
+      'Acompañamos el crecimiento bucodental de los más pequeños en un entorno amable y positivo, detectando de forma temprana alteraciones en la erupción o mordida.',
+    benefits: [
+      'Trato cercano y adaptado al ritmo de cada niño.',
+      'Revisiones preventivas, selladores y educación en higiene oral.',
+      'Seguimiento integral del desarrollo dental y maxilar.',
+    ],
+    selectValue: 'Odontopediatría',
+    icon:
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>',
+  },
 ];
 
-/** Texto plano de un bloque Markdown: fuera enlaces, énfasis y comillas de código. */
-function plain(block: string): string {
-  return block
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const WHATSAPP_HREF = 'https://wa.me/34687559836';
 
-/**
- * Primeros `count` párrafos del cuerpo MDX. Los encabezados y las listas se
- * saltan: la ficha quiere prosa, no un índice.
- */
-function firstParagraphs(body: string, count: number): string[] {
-  const paragraphs: string[] = [];
-  for (const block of body.split(/\n{2,}/)) {
-    const text = block.trim();
-    if (text === '' || text.startsWith('#') || /^[-*+]\s/.test(text)) continue;
-    paragraphs.push(plain(text));
-    if (paragraphs.length === count) break;
-  }
-  return paragraphs;
-}
-
-const entries = await getCollection('services');
-const byId = new Map(entries.map((entry) => [entry.id, entry]));
-
-const treatments = SILOS.map((silo) => {
-  const entry = byId.get(silo.id);
-  if (!entry) {
-    throw new Error(
-      `TreatmentGrid: no existe el contenido services/${silo.id}.mdx que alimenta la tarjeta.`,
-    );
-  }
-  if (!entry.body) {
-    throw new Error(
-      `TreatmentGrid: services/${silo.id}.mdx no expone su cuerpo, así que la ficha se ` +
-        'quedaría sin texto. Mantén el contenido como MDX con cuerpo.',
-    );
-  }
-  return {
-    id: silo.id,
-    href: servicePath(silo.id),
-    title: silo.label ?? entry.data.title,
-    description: entry.data.description,
-    paragraphs: firstParagraphs(entry.body, 2),
-    category: silo.category,
-    categoryLabel: CATEGORY_LABEL[silo.category],
-    extra: silo.extra ?? [],
-  };
-});
+/** Filtros de la referencia. El primero cuenta los tratamientos publicados. */
+const FILTERS = [
+  { id: 'all', label: `Todos (${TREATMENTS.length})`, active: true },
+  { id: 'rehabilitacion', label: 'Implantes y Prótesis', active: false },
+  { id: 'estetica', label: 'Estética y Ortodoncia', active: false },
+  { id: 'salud', label: 'Salud y Bienestar', active: false },
+];
 ---
 
-<section
-  id="tratamientos"
-  aria-labelledby="tratamientos-titulo"
-  class="mx-auto max-w-6xl scroll-mt-24 px-6 pt-20 min-[901px]:pt-24"
-  data-treatment-root
->
-  <div
-    class="flex flex-col gap-6 border-b border-line pb-6 min-[901px]:flex-row min-[901px]:items-end min-[901px]:justify-between"
-  >
-    <div>
-      <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-        Siete puertas de entrada
-      </p>
-      <h2
-        id="tratamientos-titulo"
-        class="mt-2 font-display text-[2.5rem] leading-[1.05] tracking-[-0.032em] text-ink"
-      >
-        Tratamientos
-      </h2>
-    </div>
-    <p class="max-w-[48ch] text-muted">
-      Cada tarjeta abre su página: qué se estudia antes de empezar, cómo se planifica y en
-      qué casos no es la primera opción. Filtra por el área que te interese.
-    </p>
-  </div>
-
-  <div
-    role="group"
-    aria-label="Filtrar tratamientos por área"
-    class="mt-6 flex flex-wrap gap-2"
-  >
-    {
-      FILTERS.map((filter) => (
-        <button
-          type="button"
-          data-filter={filter.id}
-          aria-pressed={filter.id === 'todos' ? 'true' : 'false'}
-          class="rounded-button border border-line bg-paper px-4 py-2 font-display text-sm font-semibold text-ink transition hover:border-field-deep aria-pressed:border-field-deep aria-pressed:bg-field-deep aria-pressed:text-field-text"
+<section id="tratamientos" class="py-16 lg:py-24 bg-goi-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      <div class="max-w-2xl">
+        <span
+          class="inline-block text-xs font-bold uppercase tracking-widest text-goi-cyan-dark bg-white px-3.5 py-1.5 rounded-full mb-3 shadow-sm"
         >
-          {filter.label}
-        </button>
-      ))
-    }
-    <p class="sr-only" role="status" data-treatment-status></p>
-  </div>
+          Especialidades Odontológicas
+        </span>
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-goi-petrol">
+          Soluciones integrales para cada etapa de tu vida
+        </h2>
+      </div>
 
-  <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {
-      treatments.map((treatment) => (
-        <li data-treatment data-category={treatment.category}>
-          <article class="flex h-full flex-col rounded-card border border-line bg-paper p-6 transition hover:border-field hover:shadow-lg">
-            <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-              {treatment.categoryLabel}
-            </p>
-            <h3 class="mt-2 font-display text-xl leading-[1.2] tracking-[-0.02em]">
-              <a href={treatment.href} class="text-ink hover:text-link">
-                {treatment.title}
-              </a>
-            </h3>
-            <p class="mt-3 text-sm text-muted">{treatment.description}</p>
-            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
-              <a href={treatment.href} class="text-sm font-semibold text-link hover:underline">
-                Ver el tratamiento
-              </a>
-              <button
-                type="button"
-                class="rounded-button border border-line px-3 py-1.5 text-sm font-semibold text-ink transition hover:border-field-deep hover:bg-tint"
-                data-open-dialog={`ficha-${treatment.id}`}
-                aria-haspopup="dialog"
-              >
-                Ver detalle
-              </button>
-            </div>
-          </article>
-        </li>
-      ))
-    }
-  </ul>
-
-  {
-    treatments.map((treatment) => (
-      <dialog
-        id={`ficha-${treatment.id}`}
-        aria-labelledby={`ficha-${treatment.id}-titulo`}
-        class="ficha m-auto max-h-[calc(100vh-2rem)] w-[min(40rem,calc(100vw-2rem))] overflow-auto rounded-card border border-line bg-paper p-0 text-ink"
+      <div
+        class="flex flex-wrap gap-2"
+        id="treatment-filters"
+        role="group"
+        aria-label="Filtrar tratamientos por área"
       >
-        <div class="p-6 sm:p-8">
-          <p class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-            {treatment.categoryLabel}
-          </p>
-          <h3
-            id={`ficha-${treatment.id}-titulo`}
-            class="mt-2 font-display text-2xl leading-[1.15]"
-          >
-            {treatment.title}
-          </h3>
-          <p class="mt-4 font-medium text-ink">{treatment.description}</p>
-          <div class="mt-4 space-y-3 text-muted">
-            {treatment.paragraphs.map((paragraph) => (
-              <p>{paragraph}</p>
-            ))}
-          </div>
-          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5">
-            <a href={treatment.href} class="text-sm font-semibold text-link hover:underline">
-              Leer el tratamiento completo
-            </a>
-            {treatment.extra.map((link) => (
-              <a href={link.href} class="text-sm font-semibold text-link hover:underline">
-                {link.label}
-              </a>
-            ))}
+        {
+          FILTERS.map((filter) => (
             <button
               type="button"
-              data-close-dialog
-              class="ml-auto rounded-button border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-tint"
+              data-filter={filter.id}
+              aria-pressed={filter.active ? 'true' : 'false'}
+              class:list={[
+                'filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all',
+                filter.active
+                  ? 'active bg-goi-petrol text-white shadow-sm'
+                  : 'bg-white text-goi-petrol hover:bg-goi-cyan-light',
+              ]}
             >
-              Cerrar
+              {filter.label}
             </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div id="treatments-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      {
+        TREATMENTS.map((treatment) => (
+          <div
+            data-treatment
+            data-category={treatment.category}
+            class="bg-white rounded-3xl p-7 border border-slate-100 shadow-soft hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-goi-cyan-light text-goi-cyan-dark group-hover:bg-goi-cyan-dark group-hover:text-white flex items-center justify-center transition-colors">
+                  <svg
+                    class="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    set:html={treatment.icon}
+                  />
+                </div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-goi-petrol/70 bg-goi-surface px-3 py-1 rounded-full">
+                  {treatment.categoryLabel}
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-goi-petrol mb-2.5 group-hover:text-goi-cyan-dark transition-colors">
+                {treatment.title}
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6">{treatment.shortDesc}</p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-open-treatment={treatment.id}
+                aria-haspopup="dialog"
+                class="text-sm font-display font-bold text-goi-cyan-dark hover:text-goi-petrol inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>Ver detalles</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-select-treatment={treatment.selectValue}
+                class="text-xs font-bold bg-goi-surface hover:bg-goi-petrol text-goi-petrol hover:text-white px-3.5 py-2 rounded-xl transition-colors"
+              >
+                Pedir cita
+              </button>
+            </div>
           </div>
-        </div>
-      </dialog>
+        ))
+      }
+    </div>
+  </div>
+
+  {/*
+    Contenido de la ficha de cada tratamiento. Va oculto en el HTML publicado
+    (lo lee el script, no el visitante): así el texto largo no se duplica ni en
+    un array del script ni en seis copias del modal.
+  */}
+  {
+    TREATMENTS.map((treatment) => (
+      <div hidden data-treatment-detail={treatment.id} data-select-value={treatment.selectValue}>
+        <p data-detail-category>{treatment.categoryLabel}</p>
+        <p data-detail-title>{treatment.title}</p>
+        <p data-detail-description>{treatment.fullDesc}</p>
+        <ul data-detail-benefits>
+          {treatment.benefits.map((benefit) => (
+            <li class="flex items-start gap-2.5">
+              <svg
+                class="w-5 h-5 text-goi-cyan-dark shrink-0 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>{benefit}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     ))
   }
+
+  <!-- Modal de detalle del tratamiento -->
+  <div
+    id="treatment-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-goi-petrol/75 backdrop-blur-sm"
+  >
+    <div
+      class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative animate-[fadeIn_0.2s_ease-out]"
+    >
+      <button
+        id="close-modal-btn"
+        type="button"
+        aria-label="Cerrar ventana"
+        class="absolute top-5 right-5 w-10 h-10 rounded-full bg-goi-surface hover:bg-slate-200 text-goi-petrol flex items-center justify-center transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      <span
+        id="modal-category"
+        class="inline-block text-xs font-bold uppercase tracking-wider text-goi-cyan-dark bg-goi-cyan-light px-3 py-1 rounded-full mb-3"
+      ></span>
+      <h3 id="modal-title" class="font-display font-extrabold text-2xl sm:text-3xl text-goi-petrol mb-3"></h3>
+      <p id="modal-description" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-5"></p>
+
+      <div class="bg-goi-surface p-5 rounded-2xl mb-6">
+        <p class="font-display font-bold text-xs uppercase tracking-wider text-goi-petrol mb-3">
+          Ventajas en Clínica Dental GOI:
+        </p>
+        <ul id="modal-benefits" class="space-y-2 text-sm text-slate-700"></ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          id="modal-book-btn"
+          type="button"
+          class="flex-1 bg-goi-cyan-dark hover:bg-goi-petrol text-white font-display font-bold text-sm py-3.5 px-6 rounded-2xl shadow-glow transition-colors"
+        >
+          Consultar este tratamiento
+        </button>
+        <a
+          id="modal-whatsapp-link"
+          href={WHATSAPP_HREF}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm py-3.5 px-5 rounded-2xl transition-colors"
+        >
+          <span>WhatsApp Directo</span>
+        </a>
+      </div>
+    </div>
+  </div>
 </section>
-
-<style>
-  .ficha::backdrop {
-    background-color: color-mix(in srgb, var(--color-field-deep) 55%, transparent);
-  }
-
-  /* El diálogo no anima su entrada si el sistema pide menos movimiento. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ficha[open] {
-      animation: ficha-in 180ms ease-out;
-    }
-
-    @keyframes ficha-in {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-  }
-</style>
-
-<script>
-  const root = document.querySelector<HTMLElement>('[data-treatment-root]');
-
-  if (root) {
-    const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const items = [...root.querySelectorAll<HTMLElement>('[data-treatment]')];
-    const status = root.querySelector<HTMLElement>('[data-treatment-status]');
-
-    const applyFilter = (id: string) => {
-      let visible = 0;
-      for (const item of items) {
-        const show = id === 'todos' || item.dataset.category === id;
-        item.hidden = !show;
-        if (show) visible += 1;
-      }
-      for (const button of filters) {
-        button.setAttribute('aria-pressed', button.dataset.filter === id ? 'true' : 'false');
-      }
-      if (status) {
-        status.textContent = visible === 1 ? '1 tratamiento' : `${visible} tratamientos`;
-      }
-    };
-
-    for (const button of filters) {
-      button.addEventListener('click', () => applyFilter(button.dataset.filter ?? 'todos'));
-    }
-
-    for (const trigger of root.querySelectorAll<HTMLButtonElement>('[data-open-dialog]')) {
-      trigger.addEventListener('click', () => {
-        const id = trigger.dataset.openDialog;
-        if (!id) return;
-        const dialog = document.getElementById(id);
-        if (dialog instanceof HTMLDialogElement) dialog.showModal();
-      });
-    }
-
-    for (const dialog of root.querySelectorAll<HTMLDialogElement>('dialog')) {
-      dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
-      // Clic en el fondo (fuera de la caja blanca) cierra la ficha.
-      dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
-      });
-    }
-  }
-</script>

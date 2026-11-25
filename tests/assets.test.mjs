@@ -405,11 +405,13 @@ test('la home referencia cada fotografía con alt, width y height reales', () =>
   for (const name of HOME_PHOTOS) {
     const path = `/${name}`;
     const tags = imagesFor(html, path);
-    if (tags.length !== 1) {
-      wrong.push(`${path} (${tags.length} <img> en la home, se esperaba 1)`);
+    if (tags.length === 0) {
+      wrong.push(`${path} (no aparece en la home)`);
       continue;
     }
-    const tag = tags[0];
+    // Una misma foto puede usarse en dos bloques (hero y galería): lo que se
+    // exige es que CADA aparición declare alt descriptivo y su tamaño real.
+    for (const tag of tags) {
     const alt = attr(tag, 'alt');
     if (alt === null || alt.trim() === '') {
       wrong.push(`${path} (alt ${alt === null ? 'ausente' : 'vacío'})`);
@@ -425,6 +427,7 @@ test('la home referencia cada fotografía con alt, width y height reales', () =>
       wrong.push(
         `${path} (declara ${width}×${height} y el WebP mide ${size.width}×${size.height})`,
       );
+    }
     }
   }
   assert.deepEqual(

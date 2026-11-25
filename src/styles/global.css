@@ -1,6 +1,68 @@
 @import "tailwindcss";
 
 /*
+ * Tipografías autoalojadas de la home de referencia (Plus Jakarta Sans e Inter).
+ *
+ * Son los seis .woff2 del subconjunto `latin` que sirve Google Fonts, copiados a
+ * `public/fonts/`: no hay ni una petición a un CDN en tiempo de ejecución, y el
+ * `<head>` no enlaza ninguna hoja de estilos remota. El peso declarado es el
+ * real de cada fichero (estáticos, no una fuente variable), así que el
+ * navegador sirve exactamente el corte que pide la hoja.
+ *
+ * Solo las usa el ámbito `.goi-home` (ver más abajo): el resto del sitio sigue
+ * con los stacks de marca (`--font-display` / `--font-body`), que no cambian.
+ * `font-display: swap` evita que la portada se quede en blanco mientras baja
+ * el fichero.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-800.woff2") format("woff2");
+}
+
+/*
  * Clínica Dental Goi — tokens de la base visual aprobada.
  *
  * Tailwind v4: todo lo declarado en `@theme` se convierte en utilidades
@@ -71,6 +133,37 @@
   --color-accent: #0E93A6;
 }
 
+/* ---- Paleta y sombras de la home de referencia ----
+ *
+ * La portada es una copia de la composición que el cliente entregó en HTML, y
+ * esa composición nombra sus colores (`bg-goi-petrol`, `text-goi-cyan-dark`,
+ * `shadow-glow`…). Los tokens de abajo son los de la referencia, mapeados con
+ * los MISMOS nombres para que su vocabulario de clases siga funcionando; los
+ * once tokens de marca de arriba no se tocan y el resto del sitio los sigue
+ * usando.
+ *
+ * `--font-goi-display` / `--font-goi-body` son los stacks de la referencia y
+ * solo se aplican dentro del ámbito `.goi-home` (ver `@layer base`, abajo).
+ */
+@theme {
+  --color-goi-cyan: #26C6DA;
+  --color-goi-cyan-dark: #00BCD4;
+  --color-goi-cyan-light: #E0F7FA;
+  --color-goi-petrol: #183642;
+  --color-goi-petrol-light: #234B5B;
+  --color-goi-surface: #F4F8FA;
+
+  --shadow-soft: 0 10px 40px -10px rgba(24, 54, 66, 0.08);
+  --shadow-glow: 0 10px 30px -5px rgba(0, 188, 212, 0.35);
+}
+
+@theme static {
+  --font-goi-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Arial, sans-serif;
+  --font-goi-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, Arial, sans-serif;
+}
+
 @layer base {
   html {
     font-family: var(--font-body);
@@ -123,6 +216,50 @@
     outline-color: var(--color-paper);
   }
 
+  /*
+   * Ámbito de la home: la portada replica la referencia, así que su tipografía,
+   * su color de texto y sus enlaces se resuelven aquí y solo aquí. Las reglas
+   * viven en `@layer base` a propósito: cualquier utilidad (`text-goi-cyan`,
+   * `font-display`…) del marcado gana a estas declaraciones.
+   */
+  .goi-home {
+    /*
+     * La referencia nombra sus dos stacks con las utilidades del tema
+     * (`font-display` en cada titular y botón, `font-body` en el cuerpo).
+     * Dentro de la home esas utilidades apuntan a las dos familias
+     * autoalojadas; fuera de ella los tokens de marca siguen intactos, que es
+     * lo que fija `tests/palette.test.mjs`.
+     */
+    --font-display: var(--font-goi-display);
+    --font-body: var(--font-goi-body);
+    font-family: var(--font-goi-body);
+    color: var(--color-goi-petrol);
+    background-color: var(--color-paper);
+    /* `clip` y no `hidden`: `hidden` convierte este div en contenedor de scroll
+     * y desactivaría la cabecera pegajosa (`sticky`) que vive dentro. */
+    overflow-x: clip;
+  }
+
+  .goi-home :is(h1, h2, h3, h4) {
+    font-family: var(--font-goi-display);
+    color: inherit;
+  }
+
+  /* Un enlace sin color explícito hereda el del bloque, como en la referencia. */
+  .goi-home a {
+    color: inherit;
+  }
+
+  /*
+   * El marcado de la referencia esconde bloques con el atributo `hidden` (pestañas
+   * de instalaciones, fichas de tratamiento). Las utilidades `flex`/`grid` del
+   * propio bloque ganan al `display: none` del navegador, así que el atributo
+   * necesita esta regla para seguir significando «no se ve».
+   */
+  .goi-home [hidden] {
+    display: none !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -137,4 +274,45 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * Animaciones y barra de desplazamiento de la referencia: las tarjetas
+ * flotantes del hero suben y bajan 8px, y el scroll de la portada se pinta en
+ * cian sobre el gris de superficie. Solo bajo `.goi-home`: el resto del sitio
+ * conserva su barra y no anima nada.
+ */
+@keyframes goi-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.goi-home .animate-float {
+  animation: goi-float-slow 4.5s ease-in-out infinite;
+}
+
+.goi-home .animate-float-delayed {
+  animation: goi-float-slow 5.2s ease-in-out 1.5s infinite;
+}
+
+html:has(.goi-home)::-webkit-scrollbar {
+  width: 8px;
+}
+
+html:has(.goi-home)::-webkit-scrollbar-track {
+  background: #f4f8fa;
+}
+
+html:has(.goi-home)::-webkit-scrollbar-thumb {
+  background: #26c6da;
+  border-radius: 9999px;
+}
+
+html:has(.goi-home)::-webkit-scrollbar-thumb:hover {
+  background: #183642;
 }
