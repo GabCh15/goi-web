@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the aligners silo: /alineadores-invisibles/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'alineadores-invisibles');
+if (!entry) {
+  throw new Error('Falta el contenido services/alineadores-invisibles.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

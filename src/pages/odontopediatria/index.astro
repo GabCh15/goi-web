@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the paediatric silo: /odontopediatria/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'odontopediatria');
+if (!entry) {
+  throw new Error('Falta el contenido services/odontopediatria.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

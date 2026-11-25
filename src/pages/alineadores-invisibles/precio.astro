@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the aligners silo: /alineadores-invisibles/precio/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'alineadores-precio');
+if (!entry) {
+  throw new Error('Falta el contenido services/alineadores-precio.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />
