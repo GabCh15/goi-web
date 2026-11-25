@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the aesthetic silo: /estetica-dental/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'estetica-dental');
+if (!entry) {
+  throw new Error('Falta el contenido services/estetica-dental.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

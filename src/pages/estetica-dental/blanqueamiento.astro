@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the aesthetic silo: /estetica-dental/blanqueamiento/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'estetica-blanqueamiento');
+if (!entry) {
+  throw new Error('Falta el contenido services/estetica-blanqueamiento.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

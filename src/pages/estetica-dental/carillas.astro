@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the aesthetic silo: /estetica-dental/carillas/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'estetica-carillas');
+if (!entry) {
+  throw new Error('Falta el contenido services/estetica-carillas.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />
