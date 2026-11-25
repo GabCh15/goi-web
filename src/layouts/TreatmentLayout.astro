@@ -19,6 +19,7 @@
  */
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import BrandMark from '../components/BrandMark.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CtaBand from '../components/CtaBand.astro';
 import FaqBlock from '../components/FaqBlock.astro';
@@ -136,7 +137,8 @@ const updatedLabel = updated
 
   <header class="on-field mt-4 bg-field">
     <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
-      <h1 class="font-display text-3xl text-field-text sm:text-4xl">{h1}</h1>
+      <BrandMark variant="paper" size="sm" />
+      <h1 class="mt-7 font-display text-3xl text-field-text sm:text-4xl">{h1}</h1>
       <p class="mt-4 max-w-2xl text-field-muted">{description}</p>
       <a
         href="/contacto/"

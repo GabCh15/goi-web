@@ -1,0 +1,141 @@
+---
+/**
+ * Marca de la clínica: el diente de una línea + el wordmark "GOI".
+ *
+ * Regla de diseño (`design/system.md` §6): en la interfaz el logo es
+ * MONOCROMO — tinta sobre papel, `--color-field-text` sobre la banda de campo.
+ * El original es teal, así que el mismo PNG se recolorea con un `filter` de
+ * CSS (el canal alfa se conserva y el fondo sigue transparente):
+ *
+ *   ink   → brightness(0)             (teal → negro)
+ *   paper → brightness(0) invert(1)   (teal → negro → blanco)
+ *
+ * El truco vive en `--brand-filter` dentro del `<style>`: si algún día entra un
+ * SVG monocromo de verdad, solo cambia esa declaración, no el marcado.
+ *
+ * La imagen es decorativa (`alt=""` + `aria-hidden`): el wordmark GOI que está
+ * al lado ya da el nombre, así que el enlace se anuncia una vez, no dos.
+ *
+ * Sin layout shift: `width`/`height` declaran la proporción intrínseca real
+ * (251×320), que es la misma del fichero; el tamaño de pantalla lo fija el CSS
+ * y `srcset` sirve el PNG pequeño a tamaños pequeños.
+ */
+import { clinic } from '../data/clinic';
+
+export interface Props {
+  /** Color del lockup según la superficie donde se monta. */
+  variant?: 'ink' | 'paper';
+  /** `sm` para bandas estrechas; `md` cuando el lockup abre la cabecera. */
+  size?: 'sm' | 'md';
+}
+
+const { variant = 'ink', size = 'md' } = Astro.props;
+
+/** Proporción intrínseca de `public/img/goi-mark.png` (251×320). */
+const MARK_WIDTH = 251;
+const MARK_HEIGHT = 320;
+
+/** Altura renderizada del mark: la misma que declara el CSS de cada tamaño. */
+const markHeightPx = size === 'sm' ? 28 : 40;
+
+// `sizes` describe el ancho real ocupado (altura × proporción) para que el
+// navegador elija entre el PNG de 96w y el de 320w sin descargar el grande.
+const markWidthPx = Math.round((markHeightPx * MARK_WIDTH) / MARK_HEIGHT);
+---
+
+<a
+  href="/"
+  class:list={['brand', `brand-${variant}`, `brand-${size}`]}
+>
+  <img
+    class="brand-mark"
+    src="/img/goi-mark.png"
+    srcset="/img/goi-mark-96.png 96w, /img/goi-mark.png 320w"
+    sizes={`${markWidthPx}px`}
+    width={MARK_WIDTH}
+    height={MARK_HEIGHT}
+    alt=""
+    aria-hidden="true"
+    decoding="async"
+  />
+  <span class="brand-text">
+    <span class="brand-wordmark">GOI</span>
+    {
+      size === 'md' && (
+        // El descriptor repite el nombre legal que ya publica el pie; oculto a
+        // lectores de pantalla para que el nombre accesible del enlace sea
+        // exactamente el wordmark.
+        <span class="brand-descriptor" aria-hidden="true">
+          {clinic.legalName}
+        </span>
+      )
+    }
+  </span>
+</a>
+
+<style>
+  /*
+   * Logo monocromo. El filtro se cambia aquí y en ningún otro sitio:
+   *   ink   → brightness(0)
+   *   paper → brightness(0) invert(1)
+   */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .brand-ink {
+    --brand-filter: brightness(0);
+    --brand-wordmark-color: var(--color-ink);
+    --brand-descriptor-color: var(--color-muted);
+  }
+
+  .brand-paper {
+    --brand-filter: brightness(0) invert(1);
+    --brand-wordmark-color: var(--color-field-text);
+    --brand-descriptor-color: var(--color-field-muted);
+  }
+
+  .brand-sm {
+    --brand-mark-height: 28px;
+    --brand-wordmark-size: 16px;
+  }
+
+  .brand-md {
+    --brand-mark-height: 40px;
+    --brand-wordmark-size: 20px;
+  }
+
+  .brand-mark {
+    display: block;
+    width: auto;
+    height: var(--brand-mark-height);
+    filter: var(--brand-filter);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-size: var(--brand-wordmark-size);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    color: var(--brand-wordmark-color);
+  }
+
+  .brand-descriptor {
+    font-family: var(--font-body);
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-descriptor-color);
+  }
+</style>

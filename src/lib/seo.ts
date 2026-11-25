@@ -30,7 +30,10 @@ export interface MetaPage {
    * `site`. Por defecto: la raíz del sitio.
    */
   canonical?: string;
-  /** URL absoluta (o ruta) de la imagen Open Graph. Sin valor, se omite. */
+  /**
+   * URL absoluta (o ruta) de la imagen Open Graph. Sin valor se usa la tarjeta
+   * social por defecto de `public/og-goi.png` (1200×630).
+   */
   ogImage?: string;
   /** Tipo Open Graph (por defecto `website`). */
   ogType?: string;
@@ -93,6 +96,20 @@ const SCHEMA_DAYS: Record<Weekday, string> = {
  * se obtiene con `new URL(MEDICAL_REVIEWER_ID, site)`.
  */
 export const MEDICAL_REVIEWER_ID = `/equipo/${clinic.doctor.slug}/#physician`;
+
+/**
+ * Tarjeta social por defecto (`public/og-goi.png`, 1200×630).
+ *
+ * A diferencia de los datos de la clínica, este valor SÍ se conoce: el fichero
+ * está en el build, así que toda página sin imagen propia anuncia una tarjeta
+ * real en vez de quedarse sin `og:image`.
+ */
+const DEFAULT_OG_IMAGE = '/og-goi.png';
+const OG_IMAGE_WIDTH = 1200;
+const OG_IMAGE_HEIGHT = 630;
+
+/** Texto alternativo de la tarjeta: nombra la clínica y su ciudad. */
+const OG_IMAGE_ALT = `${clinic.name} — clínica dental en ${clinic.address.city}`;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -160,7 +177,12 @@ export function generateMetaTags(page: MetaPage, site: string): MetaTag[] {
     ? absoluteUrl(site, page.canonical)
     : absoluteUrl(site, '/');
 
-  const ogImage = page.ogImage ? absoluteUrl(site, page.ogImage) : null;
+  // La tarjeta social es un fichero que existe en el build, no un dato
+  // desconocido: por eso siempre se emite. Las medidas solo se anuncian para
+  // la tarjeta por defecto (1200×630); la de una página concreta no se conoce
+  // desde aquí y no se inventa.
+  const ogImage = absoluteUrl(site, page.ogImage ?? DEFAULT_OG_IMAGE);
+  const ogImageIsDefault = page.ogImage === undefined;
 
   const tags: MetaTag[] = [
     { kind: 'title', content: fullTitle },
@@ -180,20 +202,23 @@ export function generateMetaTags(page: MetaPage, site: string): MetaTag[] {
     { kind: 'meta', attr: 'property', key: 'og:type', content: page.ogType ?? 'website' },
     { kind: 'meta', attr: 'property', key: 'og:url', content: canonical },
     { kind: 'meta', attr: 'property', key: 'og:locale', content: 'es_ES' },
-    // Twitter Cards
+    { kind: 'meta', attr: 'property', key: 'og:image', content: ogImage },
+    { kind: 'meta', attr: 'property', key: 'og:image:alt', content: OG_IMAGE_ALT },
+    // Twitter Cards (la imagen se anuncia con la misma URL que Open Graph)
     { kind: 'meta', attr: 'name', key: 'twitter:card', content: 'summary_large_image' },
     { kind: 'meta', attr: 'name', key: 'twitter:title', content: fullTitle },
     { kind: 'meta', attr: 'name', key: 'twitter:description', content: page.description },
+    { kind: 'meta', attr: 'name', key: 'twitter:image', content: ogImage },
     // hreflang — idioma único: es + x-default
     { kind: 'link', rel: 'alternate', href: canonical, hreflang: 'es' },
     { kind: 'link', rel: 'alternate', href: canonical, hreflang: 'x-default' },
   ];
 
-  // Sin imagen OG verificada no se emite la etiqueta (mejor ausente que rota).
-  if (ogImage) {
+  // Medidas del PNG por defecto, conocidas porque el fichero está en el build.
+  if (ogImageIsDefault) {
     tags.push(
-      { kind: 'meta', attr: 'property', key: 'og:image', content: ogImage },
-      { kind: 'meta', attr: 'name', key: 'twitter:image', content: ogImage },
+      { kind: 'meta', attr: 'property', key: 'og:image:width', content: `${OG_IMAGE_WIDTH}` },
+      { kind: 'meta', attr: 'property', key: 'og:image:height', content: `${OG_IMAGE_HEIGHT}` },
     );
   }
 
