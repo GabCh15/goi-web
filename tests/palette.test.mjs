@@ -20,25 +20,38 @@ import { join, relative } from 'node:path';
 import { distDir } from './helpers/site.mjs';
 
 /**
- * La paleta aprobada: dos azules y el blanco de los subtítulos de la referencia
- * del cliente. Once tokens, ni uno más: no hay acento cian.
+ * La paleta aprobada: el azul medio manda y el azul oscuro es su paso profundo.
+ * Once tokens, ni uno más: no hay acento cian.
+ *
+ * El azul medio `#0E93A6` es la banda de marca y solo admite TEXTO GRANDE:
+ * blanco sobre él mide 3.66:1, que pasa el piso de 3:1 de WCAG 1.4.3 únicamente
+ * con 24px o más en peso normal, o 18.66px (14pt) o más en negrita. Por eso
+ * `field-muted` es el mismo blanco: sobre el azul medio no existe un tinte
+ * secundario legible, y el texto secundario sale de la banda por diseño.
  *
  * `role` es documentación del rol, no se comprueba: lo que se comprueba es el
  * nombre del token y su valor exacto.
  */
 const TOKENS = [
-  { token: 'field', value: '#1F4A53', role: 'banda de marca, relleno del botón primario' },
-  { token: 'field-deep', value: '#16363D', role: 'banda del pie' },
-  { token: 'field-text', value: '#FFFFFF', role: 'texto sobre la banda' },
-  { token: 'field-muted', value: '#B9DBE0', role: 'texto secundario sobre la banda' },
+  { token: 'field', value: '#0E93A6', role: 'banda de marca: el azul medio, solo con texto grande' },
+  { token: 'field-deep', value: '#1F4A53', role: 'banda del pie, relleno del botón primario y etiqueta del botón claro' },
+  { token: 'field-text', value: '#FFFFFF', role: 'texto sobre la banda: solo texto grande (3.66:1)' },
+  { token: 'field-muted', value: '#FFFFFF', role: 'no hay tinte secundario legible sobre el azul medio: el secundario sale de la banda' },
   { token: 'paper', value: '#FFFFFF', role: 'fondo de página' },
   { token: 'tint', value: '#EFF5F7', role: 'banda de sección' },
-  { token: 'ink', value: '#1F4A53', role: 'titulares y cuerpo' },
-  { token: 'muted', value: '#4E6C74', role: 'texto secundario' },
+  { token: 'ink', value: '#1F4A53', role: 'titulares y cuerpo (9.71:1 sobre blanco)' },
+  { token: 'muted', value: '#4E6C74', role: 'texto secundario (5.64:1 sobre blanco, 5.13:1 sobre tinte)' },
   { token: 'line', value: '#D9E6EA', role: 'filetes' },
-  { token: 'link', value: '#0E6E86', role: 'enlaces' },
-  { token: 'accent', value: '#0E93A6', role: 'relleno, filete, subrayado, trazo de icono' },
+  { token: 'link', value: '#0E6E86', role: 'enlaces (5.84:1 sobre blanco)' },
+  { token: 'accent', value: '#0E93A6', role: 'filetes, subrayados y trazos de icono: relleno, nunca texto' },
 ];
+
+/**
+ * Piso de texto grande (WCAG 1.4.3): 24px en peso normal, 18.66px (14pt) en
+ * negrita. Es el piso que hace legal el blanco sobre `--color-field`
+ * (`#0E93A6`, 3.66:1): por debajo de esa talla no hay contraste suficiente.
+ */
+const LARGE_TEXT_PX = 18.66;
 
 /** El cian retirado: no puede quedar ni en un comentario del CSS compilado. */
 const RETIRED_CYAN = '#30d9ff';
@@ -143,8 +156,60 @@ test('el cian retirado #30D9FF no aparece en ningún fichero del build', () => {
     found,
     [],
     `El cian ${RETIRED_CYAN.toUpperCase()} sigue en el build: ${found.join(', ')}. ` +
-      'El acento del sistema es el azul medio `#0E93A6`, que solo rellena, filetea, ' +
-      'subraya o traza iconos: nunca lleva texto (3.66:1 sobre blanco, 2.66:1 sobre la banda).',
+      'El azul medio del sistema es `#0E93A6`: es la banda de marca y, fuera de ella, ' +
+      'solo rellena, filetea, subraya o traza iconos. Como texto sobre blanco da 3.66:1, ' +
+      'así que nunca es color de letra.',
+  );
+});
+
+/**
+ * `font-size` en píxeles, o `null` si no se puede resolver sin navegador
+ * (`var(...)`, `calc(...)`, palabras clave).
+ */
+function fontSizePx(value) {
+  const match = /^(-?\d*\.?\d+)(px|rem|em)$/.exec(value.trim());
+  if (!match) return null;
+  const number = Number(match[1]);
+  return match[2] === 'px' ? number : number * 16;
+}
+
+/**
+ * Regla de texto grande en la banda, comprobada sobre el CSS compilado: ninguna
+ * regla de la banda (`.on-field`) puede juntar un color de texto de la banda
+ * (`--color-field-text` o `--color-field-muted`, los dos blancos) con un
+ * `font-size` por debajo de 18.66px.
+ *
+ * Alcance real de la comprobación: solo ve las reglas que declaran color y
+ * talla en el MISMO bloque. En este sitio el color de la banda se aplica con la
+ * utilidad `text-field-text` y la talla con otra utilidad (`text-4xl`, …) en el
+ * marcado, así que la combinación no aparece nunca dentro de una misma regla y
+ * ninguna comprobación puramente CSS puede resolverla: haría falta calcular la
+ * cascada del DOM compilado. El pin de los tokens (arriba) más la revisión de la
+ * banda elemento por elemento son la garantía que queda.
+ */
+test('la banda no declara texto normal en blanco (ninguna regla junta el color de la banda con una talla menor de 18.66px)', () => {
+  const css = compiledCss(distDir());
+  const offenders = [];
+
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    // Solo la banda: sobre `--color-field-deep` (azul oscuro) el blanco pequeño
+    // sí es legal (9.71:1) y el pie lo usa así.
+    if (!selector.includes('.on-field')) continue;
+    if (!/(?:^|[;{])color:\s*var\(--color-field-(?:text|muted)\)/.test(body)) continue;
+    const size = /font-size:\s*([^;}]+)/.exec(body);
+    if (!size) continue;
+    const px = fontSizePx(size[1]);
+    if (px === null || px >= LARGE_TEXT_PX) continue;
+    offenders.push(`${selector.trim()} → font-size: ${size[1].trim()}`);
+  }
+
+  assert.deepEqual(
+    offenders,
+    [],
+    `La banda pinta texto blanco por debajo de ${LARGE_TEXT_PX}px: ${offenders.join('; ')}. ` +
+      'El blanco sobre `--color-field` (#0E93A6) mide 3.66:1: solo pasa como texto grande ' +
+      '(24px en peso normal o 18.66px en negrita). El texto de cuerpo y el secundario ' +
+      'salen de la banda por diseño: van sobre papel, en `--color-ink` o `--color-muted`.',
   );
 });
 

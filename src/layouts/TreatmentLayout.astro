@@ -2,9 +2,17 @@
 /**
  * One layout for every service page (pillar or transactional).
  *
- * Renders, in order: breadcrumb, brand band hero (field tokens) with the `<h1>`
- * and the page description, the MDX prose on paper, the FAQ accordion, the
- * "sigue leyendo" links, the clinic NAP and the `/contacto/` call to action.
+ * Renders, in order: breadcrumb (on paper), brand band hero (field tokens) with
+ * the brand mark, the `<h1>` and the call to action, the page description just
+ * below the band on paper, the MDX prose, the FAQ accordion, the "sigue
+ * leyendo" links, the clinic NAP and the `/contacto/` call to action.
+ *
+ * Band rule (`design/system.md` §6): white on `--color-field` `#0E93A6` is
+ * 3.66:1 and only legal as LARGE text (24px, or 18.66px bold). The band
+ * therefore carries the mark, the `<h1>` and the button — nothing smaller — and
+ * the page description, which is body size, moved onto paper in `--color-muted`.
+ * The button is a white fill with an `--color-ink` `#1F4A53` label (9.71:1),
+ * sized at 19px/700 so it matches the home band's two actions.
  *
  * Structured data:
  * - `BreadcrumbList` comes from `BaseLayout` (the `breadcrumbs` prop below),
@@ -139,10 +147,9 @@ const updatedLabel = updated
     <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
       <BrandMark variant="paper" size="sm" />
       <h1 class="mt-7 font-display text-3xl text-field-text sm:text-4xl">{h1}</h1>
-      <p class="mt-4 max-w-2xl text-field-muted">{description}</p>
       <a
         href="/contacto/"
-        class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-semibold text-ink transition hover:bg-tint"
+        class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
       >
         Pedir una valoración
       </a>
@@ -150,6 +157,11 @@ const updatedLabel = updated
   </header>
 
   <main>
+    <!-- La descripción es texto de cuerpo: sobre el azul medio no sería legal. -->
+    <div class="mx-auto max-w-3xl px-6 pt-10">
+      <p class="max-w-2xl text-lg text-muted">{description}</p>
+    </div>
+
     <article class="service-prose mx-auto max-w-3xl px-6 py-12">
       <Content />
     </article>

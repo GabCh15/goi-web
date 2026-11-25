@@ -68,10 +68,6 @@ const callSteps = [
   <header class="on-field mt-4 bg-field">
     <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
       <h1 class="font-display text-3xl text-field-text sm:text-4xl">Contacto</h1>
-      <p class="mt-4 max-w-2xl text-field-muted">
-        Para cita previa, lo más rápido es llamar. Al otro lado hay una persona
-        del equipo.
-      </p>
       <p class="mt-8">
         <a
           href={`tel:${clinic.phoneTel}`}
@@ -80,13 +76,25 @@ const callSteps = [
           {clinic.phone}
         </a>
       </p>
-      <p class="mt-4 max-w-2xl text-field-muted">
-        Este sitio no tiene formulario: sin un sistema que recoja los mensajes,
-        un formulario solo serviría para que creyeras que has contactado y no
-        nos enterásemos.
-      </p>
     </div>
   </header>
+
+  <!--
+    El texto de apoyo sale de la banda: sobre el azul medio el blanco solo pasa
+    como texto grande, y estos párrafos son de cuerpo. Van sobre papel, en tinta
+    y en `muted`, justo debajo de la banda (mismo orden que en la home).
+  -->
+  <div class="mx-auto max-w-3xl px-6 pt-10">
+    <p class="max-w-2xl font-display text-xl text-ink sm:text-2xl">
+      Para cita previa, lo más rápido es llamar. Al otro lado hay una persona
+      del equipo.
+    </p>
+    <p class="mt-4 max-w-2xl text-muted">
+      Este sitio no tiene formulario: sin un sistema que recoja los mensajes,
+      un formulario solo serviría para que creyeras que has contactado y no
+      nos enterásemos.
+    </p>
+  </div>
 
   <main>
     <section aria-label="Qué pasa cuando llamas" class="mx-auto max-w-3xl px-6 py-12">

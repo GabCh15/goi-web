@@ -2,8 +2,17 @@
 /**
  * Home del sitio: la página de marca y la puerta de los cuatro silos.
  *
- * Orden: banda de marca con el `<h1>` y la promesa, tratamientos, cómo
- * trabajamos, qué está verificado, NAP y cierre con `CtaBand`.
+ * Orden: banda de marca con el `<h1>` y las acciones, texto de apoyo sobre
+ * papel justo debajo, tratamientos, cómo trabajamos, qué está verificado, NAP y
+ * cierre con `CtaBand`.
+ *
+ * Regla de la banda (`design/system.md` §6): blanco sobre `--color-field`
+ * `#0E93A6` mide 3.66:1 y solo pasa como TEXTO GRANDE (24px, o 18.66px en
+ * negrita). La banda lleva el lockup, el `<h1>` y las dos acciones; el párrafo
+ * de apoyo y el resto del texto viven sobre papel, en `--color-ink` /
+ * `--color-muted`. Las dos acciones van a 19px/700 —la secundaria necesita esa
+ * talla para que su etiqueta blanca sea legal— y el botón primario es relleno
+ * blanco con etiqueta `--color-ink` `#1F4A53` (9.71:1).
  *
  * Datos: todo sale de `src/data/clinic.ts`. No hay horarios, coordenadas,
  * email ni NIF verificados, así que no se mencionan en ningún sitio: el bloque
@@ -70,23 +79,16 @@ const jsonLd = [generateDentistSchema(site.href)];
       <h1 class="mt-4 font-display text-4xl text-field-text sm:text-5xl">
         Clínica dental en {clinic.address.city}
       </h1>
-      <p class="mt-5 max-w-2xl font-display text-xl text-field-text sm:text-2xl">
-        Sin prisas. Sin juicios. Con criterio.
-      </p>
-      <p class="mt-4 max-w-2xl text-field-muted">
-        Una sola sede en {clinic.address.city}. Te explicamos qué te pasa, qué se
-        puede hacer y qué no, antes de proponerte nada.
-      </p>
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <a
           href="/contacto/"
-          class="inline-flex items-center rounded-button bg-paper px-5 py-3 font-semibold text-ink transition hover:bg-tint"
+          class="inline-flex items-center rounded-button bg-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
         >
           Pedir una valoración
         </a>
         <a
           href={`tel:${clinic.phoneTel}`}
-          class="inline-flex items-center rounded-button border border-field-muted px-5 py-3 font-semibold text-field-text transition hover:bg-field-deep"
+          class="inline-flex items-center rounded-button border border-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-field-text transition hover:bg-field-deep"
         >
           Llamar al {clinic.phone}
         </a>
@@ -95,6 +97,20 @@ const jsonLd = [generateDentistSchema(site.href)];
   </header>
 
   <main>
+    <!--
+      Texto de apoyo fuera de la banda: sobre el azul medio el blanco solo pasa
+      como texto grande, así que el párrafo va sobre papel en tinta y en muted.
+    -->
+    <div class="mx-auto max-w-3xl px-6 pt-10">
+      <p class="max-w-2xl font-display text-xl text-ink sm:text-2xl">
+        Sin prisas. Sin juicios. Con criterio.
+      </p>
+      <p class="mt-4 max-w-2xl text-muted">
+        Una sola sede en {clinic.address.city}. Te explicamos qué te pasa, qué se
+        puede hacer y qué no, antes de proponerte nada.
+      </p>
+    </div>
+
     <TreatmentCards heading="En qué podemos ayudarte" />
 
     <section aria-label="Cómo trabajamos" class="mx-auto max-w-3xl px-6 pb-12">

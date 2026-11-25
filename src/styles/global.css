@@ -8,16 +8,28 @@
  * los del sistema de diseño aprobado; no se renombran.
  *
  * Paleta: "dos azules y blanco", elegida por el cliente sobre su imagen de
- * referencia — el azul oscuro de la banda, el azul medio del detalle y el
- * blanco de los subtítulos. El cian `#30D9FF` está retirado.
+ * referencia. El azul medio `#0E93A6` es el color principal y ocupa la banda de
+ * marca; el azul oscuro `#1F4A53` es su paso profundo (pie, etiquetas, botón
+ * primario); el blanco es el papel.
+ *
+ * REGLA DE TEXTO GRANDE EN LA BANDA (dura): blanco sobre `#0E93A6` mide 3.66:1,
+ * así que solo pasa como TEXTO GRANDE — 24px o más en peso normal, o 18.66px
+ * (14pt) o más en negrita (WCAG 1.4.3, piso 3:1). La banda lleva el lockup, el
+ * `<h1>` y las acciones, nada más: el párrafo de apoyo y cualquier etiqueta de
+ * cuerpo viven sobre papel, en `--color-ink` o `--color-muted`. No existe un
+ * tinte secundario legible sobre el azul medio, y por eso `--color-field-muted`
+ * es el mismo blanco: el texto secundario sale de la banda por diseño.
+ * El cian `#30D9FF` está retirado.
  */
 
 @theme {
-  /* ---- Banda azul de campo (cabecera / bloques oscuros) ---- */
-  --color-field: #1F4A53;
-  --color-field-deep: #16363D;
+  /* ---- Banda de marca (azul medio: solo texto grande) ---- */
+  --color-field: #0E93A6;
+  /* ---- Paso profundo: pie, etiqueta del botón claro y relleno del primario ---- */
+  --color-field-deep: #1F4A53;
   --color-field-text: #FFFFFF;
-  --color-field-muted: #B9DBE0;
+  /* Sin tinte secundario legible sobre el azul medio: el secundario deja la banda. */
+  --color-field-muted: #FFFFFF;
 
   /* ---- Superficies claras y texto ---- */
   --color-paper: #FFFFFF;
@@ -45,11 +57,11 @@
 }
 
 /* ---- Acento azul medio ----
- * Solo relleno, filete, subrayado o trazo de icono.
- * Azul medio `#0E93A6` sobre blanco da 3.66:1 y sobre la banda `#1F4A53` da
- * 2.66:1: nunca lleva texto en ninguna superficie. El texto que necesita la
- * identidad azul usa la tinta `#1F4A53` (titulares, cuerpo) o el paso profundo
- * `#0E6E86` (enlaces).
+ * `#0E93A6` es a la vez el color principal (la banda) y el acento: filete,
+ * subrayado o trazo de icono. Sobre blanco da 3.66:1, así que nunca lleva texto
+ * fuera de la banda. El texto que necesita la identidad azul usa la tinta
+ * `#1F4A53` (titulares, cuerpo; 9.71:1 sobre blanco) o el paso profundo
+ * `#0E6E86` (enlaces; 5.84:1 sobre blanco).
  *
  * Bloque `static` aparte para que la variable se emita aunque todavía ninguna
  * plantilla use `bg-accent` / `text-accent`: Tailwind v4 descarta las variables
@@ -89,15 +101,18 @@
     color: var(--color-link);
   }
 
-  /* Foco visible sobre superficies claras. */
+  /* Foco visible sobre superficies claras: `#0E93A6` sobre blanco da 3.66:1,
+   * por encima del piso de 3:1 de un indicador no textual. */
   :focus-visible {
     outline: 2px solid var(--color-field);
     outline-offset: 2px;
   }
 
   /*
-   * Foco sobre la banda de campo (fondo azul oscuro): el azul de foco no
-   * contrasta ahí, así que el contorno pasa a `--color-paper`.
+   * Foco sobre la banda de marca (azul medio): el azul de foco no contrasta ahí
+   * (1:1 contra la propia banda), así que el contorno pasa a `--color-paper`
+   * (blanco sobre `#0E93A6` = 3.66:1, por encima del piso de 3:1 de un
+   * indicador no textual).
    *
    * `on-field` es una clase marcadora (no una utilidad de Tailwind): se pone
    * en el contenedor de cualquier banda con `bg-field`, y todo lo enfocable

@@ -72,13 +72,23 @@ const jsonLd = [physician];
       <h1 class="font-display text-3xl text-field-text sm:text-4xl">
         {clinic.doctor.name}
       </h1>
-      <p class="mt-3 font-display text-lg text-field-muted">{clinic.legalName}</p>
-      <p class="mt-4 max-w-2xl text-field-muted">
-        Es el revisor médico de {clinic.name}: el contenido clínico de este sitio
-        lleva su firma.
-      </p>
     </div>
   </header>
+
+  <!--
+    La banda solo lleva el `<h1>`: el nombre legal y el párrafo son texto de
+    cuerpo y sobre el azul medio el blanco no pasa. Van sobre papel, justo
+    debajo, en tinta y en `muted`.
+  -->
+  <div class="mx-auto max-w-3xl px-6 pt-10">
+    <p class="max-w-2xl font-display text-xl text-ink sm:text-2xl">
+      {clinic.legalName}
+    </p>
+    <p class="mt-4 max-w-2xl text-muted">
+      Es el revisor médico de {clinic.name}: el contenido clínico de este sitio
+      lleva su firma.
+    </p>
+  </div>
 
   <main>
     <section aria-label="Qué firma" class="mx-auto max-w-3xl px-6 py-12">

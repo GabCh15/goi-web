@@ -83,11 +83,6 @@ const differences = [
       <h1 class="font-display text-3xl text-field-text sm:text-4xl">
         Clínica dental en {clinic.address.city}, con una sola sede
       </h1>
-      <p class="mt-4 max-w-2xl text-field-muted">
-        Estamos en {clinic.address.street}, {clinic.address.city}. Si
-        necesitas una cita, el camino más corto es llamar: te atiende una persona
-        del equipo, no una máquina.
-      </p>
       <a
         href={`tel:${clinic.phoneTel}`}
         class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-semibold text-ink transition hover:bg-tint"
@@ -96,6 +91,19 @@ const differences = [
       </a>
     </div>
   </header>
+
+  <!--
+    El párrafo de apoyo sale de la banda: sobre el azul medio el blanco solo
+    pasa como texto grande, y este texto es de cuerpo. Va sobre papel, en tinta,
+    justo debajo de la banda.
+  -->
+  <div class="mx-auto max-w-3xl px-6 pt-10">
+    <p class="max-w-2xl font-display text-xl text-ink sm:text-2xl">
+      Estamos en {clinic.address.street}, {clinic.address.city}. Si
+      necesitas una cita, el camino más corto es llamar: te atiende una persona
+      del equipo, no una máquina.
+    </p>
+  </div>
 
   <main>
     <NapBlock />

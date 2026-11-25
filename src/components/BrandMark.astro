@@ -16,6 +16,13 @@
  * La imagen es decorativa (`alt=""` + `aria-hidden`): el wordmark GOI que está
  * al lado ya da el nombre, así que el enlace se anuncia una vez, no dos.
  *
+ * Regla de la banda (`design/system.md` §6): blanco sobre `--color-field`
+ * `#0E93A6` mide 3.66:1, así que solo pasa como TEXTO GRANDE — 24px en peso
+ * normal o 18.66px en negrita. Por eso la variante `paper` pinta el wordmark a
+ * 19px/700 (el mínimo legal, en los dos tamaños) y NO pinta el descriptor: a
+ * 10px ninguna talla de esa línea sería legal sobre el azul medio. La variante
+ * `ink` sobre papel no cambia: mismo 16/20px en 600 y mismo descriptor.
+ *
  * Sin layout shift: `width`/`height` declaran la proporción intrínseca real
  * (251×320), que es la misma del fichero; el tamaño de pantalla lo fija el CSS
  * y `srcset` sirve el PNG pequeño a tamaños pequeños.
@@ -61,10 +68,11 @@ const markWidthPx = Math.round((markHeightPx * MARK_WIDTH) / MARK_HEIGHT);
   <span class="brand-text">
     <span class="brand-wordmark">GOI</span>
     {
-      size === 'md' && (
+      size === 'md' && variant !== 'paper' && (
         // El descriptor repite el nombre legal que ya publica el pie; oculto a
         // lectores de pantalla para que el nombre accesible del enlace sea
-        // exactamente el wordmark.
+        // exactamente el wordmark. Nunca en la banda: sobre el azul medio el
+        // blanco solo pasa como texto grande y esta línea mide 10px.
         <span class="brand-descriptor" aria-hidden="true">
           {clinic.legalName}
         </span>
@@ -95,17 +103,30 @@ const markWidthPx = Math.round((markHeightPx * MARK_WIDTH) / MARK_HEIGHT);
   .brand-paper {
     --brand-filter: brightness(0) invert(1);
     --brand-wordmark-color: var(--color-field-text);
-    --brand-descriptor-color: var(--color-field-muted);
+    /* Sin descriptor en la banda: a 10px nunca llega al piso de texto grande. */
   }
 
   .brand-sm {
     --brand-mark-height: 28px;
     --brand-wordmark-size: 16px;
+    --brand-wordmark-weight: 600;
   }
 
   .brand-md {
     --brand-mark-height: 40px;
     --brand-wordmark-size: 20px;
+    --brand-wordmark-weight: 600;
+  }
+
+  /*
+   * La variante de banda sube el wordmark al mínimo legal en los dos tamaños:
+   * 19px/700 ≥ 18.66px en negrita. Un 20px/600 (la talla de `md` sobre papel)
+   * no llega: el peso 600 no es negrita para WCAG 1.4.3.
+   */
+  .brand-paper.brand-sm,
+  .brand-paper.brand-md {
+    --brand-wordmark-size: 19px;
+    --brand-wordmark-weight: 700;
   }
 
   .brand-mark {
@@ -124,7 +145,7 @@ const markWidthPx = Math.round((markHeightPx * MARK_WIDTH) / MARK_HEIGHT);
   .brand-wordmark {
     font-family: var(--font-display);
     font-size: var(--brand-wordmark-size);
-    font-weight: 600;
+    font-weight: var(--brand-wordmark-weight);
     line-height: 1;
     letter-spacing: 0.18em;
     color: var(--brand-wordmark-color);
