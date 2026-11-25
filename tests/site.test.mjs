@@ -201,6 +201,9 @@ test('cada enlace interno apunta a una ruta construida', () => {
   for (const [route, html] of built) {
     for (const [, href] of html.matchAll(/href="(\/[^"#?]*)"/g)) {
       if (href.startsWith('/_astro/')) continue; // asset del build, no es una ruta
+      // Un favicon o cualquier fichero con extensión no es una ruta de página: el
+      // href resuelve a un archivo publicado, no a <ruta>/index.html.
+      if (/\.[a-z0-9]+$/i.test(href) && existsSync(join(dist, href.replace(/^\//, '')))) continue;
       if (existsSync(pageFile(dist, href))) continue;
       broken.set(href, [...(broken.get(href) ?? []), route]);
     }
