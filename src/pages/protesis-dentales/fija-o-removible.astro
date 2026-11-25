@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the prosthetics silo: /protesis-dentales/fija-o-removible/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'protesis-fija-o-removible');
+if (!entry) {
+  throw new Error('Falta el contenido services/protesis-fija-o-removible.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

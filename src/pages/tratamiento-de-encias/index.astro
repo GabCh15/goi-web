@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the gums silo: /tratamiento-de-encias/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'tratamiento-encias');
+if (!entry) {
+  throw new Error('Falta el contenido services/tratamiento-encias.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

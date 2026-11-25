@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the prosthetics silo: /protesis-dentales/dentadura-se-mueve/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'protesis-se-mueve');
+if (!entry) {
+  throw new Error('Falta el contenido services/protesis-se-mueve.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

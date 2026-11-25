@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the gums silo: /tratamiento-de-encias/dientes-se-mueven/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'encias-dientes-se-mueven');
+if (!entry) {
+  throw new Error('Falta el contenido services/encias-dientes-se-mueven.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the orthodontics silo: /ortodoncia/brackets-o-invisible/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'ortodoncia-brackets-o-invisible');
+if (!entry) {
+  throw new Error('Falta el contenido services/ortodoncia-brackets-o-invisible.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

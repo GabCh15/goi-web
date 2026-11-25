@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the missing-teeth silo: /falta-de-dientes/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'falta-de-dientes');
+if (!entry) {
+  throw new Error('Falta el contenido services/falta-de-dientes.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

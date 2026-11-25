@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the orthodontics silo: /ortodoncia/ortodoncia-en-adultos/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'ortodoncia-adultos');
+if (!entry) {
+  throw new Error('Falta el contenido services/ortodoncia-adultos.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

@@ -25,6 +25,22 @@ const SERVICE_PATHS: Record<string, string> = {
   'alineadores-invisibles': '/alineadores-invisibles/',
   'alineadores-precio': '/alineadores-invisibles/precio/',
   'odontopediatria': '/odontopediatria/',
+  'falta-de-dientes': '/falta-de-dientes/',
+  'falta-diente-caido': '/falta-de-dientes/diente-caido/',
+  'falta-muela-hace-anos': '/falta-de-dientes/falta-muela-hace-anos/',
+  'falta-poco-hueso': '/falta-de-dientes/poco-hueso-maxilar/',
+  'tratamiento-encias': '/tratamiento-de-encias/',
+  'encias-sangrado': '/tratamiento-de-encias/sangrado-encias/',
+  'encias-retraidas': '/tratamiento-de-encias/encias-retraidas/',
+  'encias-dientes-se-mueven': '/tratamiento-de-encias/dientes-se-mueven/',
+  'protesis-dentales': '/protesis-dentales/',
+  'protesis-fija-o-removible': '/protesis-dentales/fija-o-removible/',
+  'protesis-cuanto-dura': '/protesis-dentales/cuanto-dura/',
+  'protesis-se-mueve': '/protesis-dentales/dentadura-se-mueve/',
+  'ortodoncia': '/ortodoncia/',
+  'ortodoncia-brackets-o-invisible': '/ortodoncia/brackets-o-invisible/',
+  'ortodoncia-adultos': '/ortodoncia/ortodoncia-en-adultos/',
+  'ortodoncia-duracion': '/ortodoncia/cuanto-tiempo-dura/',
 };
 
 /**

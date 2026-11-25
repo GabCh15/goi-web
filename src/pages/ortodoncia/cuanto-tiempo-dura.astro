@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the orthodontics silo: /ortodoncia/cuanto-tiempo-dura/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'ortodoncia-duracion');
+if (!entry) {
+  throw new Error('Falta el contenido services/ortodoncia-duracion.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

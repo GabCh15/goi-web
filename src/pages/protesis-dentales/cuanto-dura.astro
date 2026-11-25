@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the prosthetics silo: /protesis-dentales/cuanto-dura/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'protesis-cuanto-dura');
+if (!entry) {
+  throw new Error('Falta el contenido services/protesis-cuanto-dura.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

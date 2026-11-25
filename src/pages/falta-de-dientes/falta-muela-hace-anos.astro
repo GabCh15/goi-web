@@ -1,0 +1,15 @@
+---
+/**
+ * Transactional child of the missing-teeth silo:
+ * /falta-de-dientes/falta-muela-hace-anos/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'falta-muela-hace-anos');
+if (!entry) {
+  throw new Error('Falta el contenido services/falta-muela-hace-anos.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar of the orthodontics silo: /ortodoncia/
+ *
+ * The page only resolves its collection entry; every tag, breadcrumb and
+ * structured-data node comes from `TreatmentLayout`.
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'ortodoncia');
+if (!entry) {
+  throw new Error('Falta el contenido services/ortodoncia.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />

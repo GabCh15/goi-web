@@ -1,0 +1,14 @@
+---
+/**
+ * Transactional child of the gums silo: /tratamiento-de-encias/encias-retraidas/
+ */
+import { getEntry } from 'astro:content';
+import TreatmentLayout from '../../layouts/TreatmentLayout.astro';
+
+const entry = await getEntry('services', 'encias-retraidas');
+if (!entry) {
+  throw new Error('Falta el contenido services/encias-retraidas.mdx.');
+}
+---
+
+<TreatmentLayout entry={entry} />
