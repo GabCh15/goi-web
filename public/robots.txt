@@ -3,4 +3,4 @@ Allow: /
 
 # Debe coincidir con la constante `SITE` de astro.config.mjs (TODO(dominio)).
 # @astrojs/sitemap genera sitemap-index.xml en la raíz del build.
-Sitemap: https://goi.publiparadentistas.com/sitemap-index.xml
+Sitemap: https://goi.example.com/sitemap-index.xml

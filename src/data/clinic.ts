@@ -118,11 +118,11 @@ export const clinic: Clinic = {
   legalName: 'Grupo Odontológico Integral',
   // motivo: NIF/CIF no verificado en ninguna fuente de la clínica.
   nif: null,
-  // Dominio verificado: es el que sirven las landings vivas de la clínica
-  // (`clinicas/apps/campaigns/clinicas/goi.yaml`, dominio de las campañas de
-  // Meta). Tiene que coincidir con `SITE` en `astro.config.mjs`; los tests lo
-  // comprueban y fallan si divergen.
-  url: 'https://goi.publiparadentistas.com',
+  // motivo: dominio de producción sin confirmar. El build no usa este campo: la
+  // fábrica de `src/lib/seo.ts` deriva toda URL absoluta de `site`, que hoy es el
+  // dominio de MUESTRA `https://goi.example.com` (`astro.config.mjs`). Cuando el
+  // humano confirme el dominio real, se cambia `SITE` y `public/robots.txt`.
+  url: null,
   address: {
     street: 'Calle Alamillo Alto 4, local 2',
     city: 'Ciudad Real',

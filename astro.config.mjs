@@ -9,7 +9,10 @@ import tailwind from '@tailwindcss/vite';
 // `public/_redirects` se deriva de este valor. Al confirmar el dominio real,
 // se cambia acá y en `public/robots.txt` (la línea `Sitemap:`) y en ningún
 // otro sitio.
-export const SITE = 'https://goi.publiparadentistas.com';
+// Dominio de MUESTRA: el real no está definido todavía. Al confirmarlo se cambia
+// acá, en src/data/clinic.ts (url) y en public/robots.txt; los tests fallan si
+// divergen.
+export const SITE = 'https://goi.example.com';
 
 // https://astro.build/config
 export default defineConfig({
