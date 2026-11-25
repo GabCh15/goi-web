@@ -1,0 +1,38 @@
+---
+/**
+ * "Sigue leyendo" block: internal links to the parent pillar and to sibling
+ * pages, so no page in a silo is an orphan.
+ *
+ * Renders nothing when a page has no related entries, which the content schema
+ * already allows but the silo strategy does not: a page without links up and
+ * sideways is a structural bug, not an empty state.
+ */
+export interface Props {
+  items: { title: string; href: string; description: string }[];
+  heading?: string;
+}
+
+const { items, heading = 'Sigue leyendo' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section aria-label={heading} class="mx-auto max-w-3xl px-6 py-12">
+      <h2 class="font-display text-2xl">{heading}</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="flex h-full flex-col rounded-card border border-line bg-paper p-5 transition hover:border-field hover:bg-tint"
+            >
+              <span class="font-display text-lg font-semibold text-ink">{item.title}</span>
+              <span class="mt-2 text-sm text-muted">{item.description}</span>
+              <span class="mt-4 text-sm font-semibold text-link">Leer más →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

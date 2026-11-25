@@ -1,0 +1,152 @@
+/**
+ * Clínica Dental Goi — datos NAP (Name, Address, Phone) y hechos de marca.
+ *
+ * Fuente única de verdad: la consumen `src/lib/seo.ts` (JSON-LD), el layout y
+ * las páginas. Ningún componente debe repetir un teléfono, una dirección o un
+ * nombre de marca por su cuenta.
+ *
+ * Convención de honestidad de datos: un valor que no está verificado es `null`
+ * con un comentario `// motivo:` que explica por qué falta, o el marcador
+ * `[DATO REAL PENDIENTE]` cuando se trata de contenido textual. Nunca se
+ * inventa un dato clínico, fiscal ni de contacto.
+ */
+
+/** Horario de un día concreto en formato 24h (HH:mm). */
+export interface DayHours {
+  opens: string;
+  closes: string;
+}
+
+export type Weekday =
+  | 'monday'
+  | 'tuesday'
+  | 'wednesday'
+  | 'thursday'
+  | 'friday'
+  | 'saturday'
+  | 'sunday';
+
+export type WeekHours = Record<Weekday, DayHours | null>;
+
+/** Coordenadas geográficas de la clínica. */
+export interface GeoCoordinates {
+  latitude: number;
+  longitude: number;
+}
+
+export interface ClinicAddress {
+  /** Vía y número, incluido el local. */
+  street: string;
+  city: string;
+  /** ISO 3166-1 alpha-2. */
+  countryCode: string;
+  /** Provincia. `null` si no está confirmada por la clínica. */
+  province: string | null;
+  /** Código postal. `null` si no está confirmado por la clínica. */
+  postalCode: string | null;
+}
+
+/** Persona que firma médicamente el contenido del sitio. */
+export interface ClinicDoctor {
+  name: string;
+  /** Segmento de URL para su página de equipo (sin barras). */
+  slug: string;
+  /**
+   * Especialidad según el enumerado de schema.org. `Dentistry` es la
+   * clasificación genérica de una clínica dental, no una especialidad
+   * declarada por el doctor; si la clínica confirma una especialidad concreta
+   * (p. ej. `Orthodontic`), se sustituye aquí.
+   */
+  medicalSpecialty: string;
+}
+
+export interface Clinic {
+  /** Nombre comercial. */
+  name: string;
+  /** Nombre legal / descriptivo de la sociedad. */
+  legalName: string;
+  /**
+   * NIF/CIF de la sociedad.
+   * `null` — motivo: no verificado en ninguna fuente de la clínica.
+   */
+  nif: string | null;
+  /** Dominio canónico del sitio. `null` hasta confirmar el dominio real. */
+  url: string | null;
+  address: ClinicAddress;
+  /** Teléfono tal como se muestra en pantalla. */
+  phone: string;
+  /** Teléfono en formato `tel:` (E.164, sin espacios). */
+  phoneTel: string;
+  /**
+   * WhatsApp de la clínica.
+   * `null` — motivo: no verificado; no se asume que el móvil de contacto
+   * tenga WhatsApp activo.
+   */
+  whatsapp: string | null;
+  /**
+   * Email de contacto.
+   * `null` — motivo: no verificado.
+   */
+  email: string | null;
+  /**
+   * Coordenadas geográficas.
+   * `null` — motivo: no verificadas; una coordenada supuesta en `Dentist`
+   * envía a Google Maps a un punto equivocado.
+   */
+  geo: GeoCoordinates | null;
+  /**
+   * Horario semanal.
+   * `null` — motivo: horario no confirmado por la clínica. Un horario
+   * inventado en el JSON-LD produce datos incorrectos en Google.
+   */
+  hours: WeekHours | null;
+  /** Ciudad(es) servidas para el `areaServed` del schema. */
+  areaServed: string[];
+  /**
+   * Perfiles sociales y de ficha de empresa (`sameAs`).
+   * `null` — motivo: no hay perfiles verificados todavía.
+   */
+  sameAs: string[] | null;
+  /** Clasificación genérica para `medicalSpecialty`. */
+  medicalSpecialty: string;
+  /** Especialista que revisa el contenido de salud. */
+  doctor: ClinicDoctor;
+}
+
+export const clinic: Clinic = {
+  name: 'Clínica Dental Goi',
+  legalName: 'Grupo Odontológico Integral',
+  // motivo: NIF/CIF no verificado en ninguna fuente de la clínica.
+  nif: null,
+  // motivo: el dominio final no está confirmado; el placeholder vive en
+  // `astro.config.mjs` (constante `SITE`) hasta que se resuelva.
+  url: null,
+  address: {
+    street: 'Calle Alamillo Alto 4, local 2',
+    city: 'Ciudad Real',
+    countryCode: 'ES',
+    // motivo: provincia no confirmada más allá de la ciudad.
+    province: null,
+    // motivo: código postal no confirmado.
+    postalCode: null,
+  },
+  phone: '+34 687 559 836',
+  phoneTel: '+34687559836',
+  // motivo: WhatsApp no verificado.
+  whatsapp: null,
+  // motivo: email de contacto no verificado.
+  email: null,
+  // motivo: coordenadas no verificadas.
+  geo: null,
+  // motivo: horario no confirmado por la clínica.
+  hours: null,
+  areaServed: ['Ciudad Real'],
+  // motivo: no hay perfiles sociales ni ficha de empresa verificados.
+  sameAs: null,
+  medicalSpecialty: 'Dentistry',
+  doctor: {
+    name: 'Dr. Javier Martínez Balda',
+    slug: 'javier-martinez-balda',
+    medicalSpecialty: 'Dentistry',
+  },
+};

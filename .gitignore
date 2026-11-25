@@ -1,0 +1,8 @@
+# build y dependencias
+dist/
+node_modules/
+.astro/
+
+# varios
+.DS_Store
+*.log

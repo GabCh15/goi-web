@@ -1,0 +1,42 @@
+---
+/**
+ * Breadcrumb trail for service pages.
+ *
+ * The matching `BreadcrumbList` JSON-LD is emitted once by `BaseLayout` from
+ * its `breadcrumbs` prop, which `TreatmentLayout` fills with the same items in
+ * absolute form. Rendering the schema here as well would publish two
+ * BreadcrumbLists for one page.
+ *
+ * The last item is the current page: no link, `aria-current="page"`.
+ */
+export interface Props {
+  /** Trail from the home page down to the current page, last item included. */
+  items: { name: string; href: string }[];
+}
+
+const { items } = Astro.props;
+const trail = items.slice(0, -1);
+const current = items[items.length - 1];
+---
+
+{
+  items.length > 0 && (
+    <nav aria-label="Migas de pan" class="mx-auto max-w-3xl px-6 pt-6">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+        {trail.map((item) => (
+          <li class="flex items-center gap-2">
+            <a href={item.href} class="text-link hover:underline">
+              {item.name}
+            </a>
+            <span aria-hidden="true">/</span>
+          </li>
+        ))}
+        {current && (
+          <li class="font-medium text-ink" aria-current="page">
+            {current.name}
+          </li>
+        )}
+      </ol>
+    </nav>
+  )
+}

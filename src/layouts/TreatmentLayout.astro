@@ -1,0 +1,239 @@
+---
+/**
+ * One layout for every service page (pillar or transactional).
+ *
+ * Renders, in order: breadcrumb, brand band hero (field tokens) with the `<h1>`
+ * and the page description, the MDX prose on paper, the FAQ accordion, the
+ * "sigue leyendo" links, the clinic NAP and the `/contacto/` call to action.
+ *
+ * Structured data:
+ * - `BreadcrumbList` comes from `BaseLayout` (the `breadcrumbs` prop below),
+ *   once per page.
+ * - `MedicalWebPage` with `reviewedBy` → `MEDICAL_REVIEWER_ID`, built by the
+ *   shared factory in `src/lib/seo.ts`.
+ * - `FAQPage` only when the page declares questions.
+ * - `Dentist` is emitted once here so service pages carry the business entity
+ *   without each page repeating the call.
+ * No `@id` is defined twice: `MedicalWebPage.about` only *references*
+ * `/#dentist`, which is the node `generateDentistSchema` defines.
+ */
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import FaqBlock from '../components/FaqBlock.astro';
+import NapBlock from '../components/NapBlock.astro';
+import RelatedServices from '../components/RelatedServices.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { clinic } from '../data/clinic';
+import { servicePath } from '../lib/routes';
+import {
+  generateDentistSchema,
+  generateFAQSchema,
+  generateMedicalWebPageSchema,
+} from '../lib/seo';
+
+export interface Props {
+  /** The `services` collection entry this page renders. */
+  entry: CollectionEntry<'services'>;
+  /** Set only if the copy is placeholder-thin. Approved pages stay indexable. */
+  noindex?: boolean;
+}
+
+const { entry, noindex = false } = Astro.props;
+
+const site = Astro.site;
+if (!site) {
+  throw new Error('astro.config.mjs debe definir `site` (constante SITE).');
+}
+
+// The public URL lives in one table. Comparing it with the page's own route
+// turns a drift between a page file and the URL inventory into a build error
+// instead of a page with a broken canonical.
+const path = servicePath(entry.id);
+const normalized = (value: string) => value.replace(/\/+$/, '');
+if (normalized(path) !== normalized(Astro.url.pathname)) {
+  throw new Error(
+    `Route mismatch for service "${entry.id}": src/lib/routes.ts says "${path}" ` +
+      `but this page is built at "${Astro.url.pathname}".`,
+  );
+}
+
+const { Content } = await render(entry);
+const { title, h1, description, parent, updated, faq, related } = entry.data;
+
+// Parent pillar (none on pillars). A declared parent must exist: a child page
+// without its pillar would break the breadcrumb and the internal-link graph.
+const parentEntry = parent ? await getEntry('services', parent) : undefined;
+if (parent && !parentEntry) {
+  throw new Error(
+    `Service "${entry.id}" declares parent "${parent}", but no such entry exists.`,
+  );
+}
+
+const trail: { name: string; href: string }[] = [
+  { name: 'Inicio', href: '/' },
+  ...(parentEntry
+    ? [{ name: parentEntry.data.title, href: servicePath(parentEntry.id) }]
+    : []),
+  { name: title, href: path },
+];
+
+// The JSON-LD needs absolute URLs; the visible trail uses site-relative ones.
+const schemaBreadcrumbs = trail.map((item) => ({
+  name: item.name,
+  url: new URL(item.href, site).href,
+}));
+
+// `related` is stored as entry ids; resolve each one to its title and URL, and
+// fail the build on a typo rather than render a dead link.
+const allServices = await getCollection('services');
+const relatedItems = related.map((id) => {
+  const target = allServices.find((candidate) => candidate.id === id);
+  if (!target) {
+    throw new Error(
+      `Service "${entry.id}" lists related "${id}", but no such entry exists.`,
+    );
+  }
+  return {
+    title: target.data.title,
+    href: servicePath(target.id),
+    description: target.data.description,
+  };
+});
+
+const jsonLd = [
+  generateDentistSchema(site.href),
+  generateMedicalWebPageSchema(site.href, { path, name: h1, description }),
+  ...(faq.length > 0
+    ? [generateFAQSchema(faq.map(({ q, a }) => ({ question: q, answer: a })))]
+    : []),
+];
+
+const canonicalUrl = new URL(path, site).href;
+
+// Only rendered when the clinic has confirmed a review date. `updated` is
+// optional in the schema precisely so no fake date has to be invented.
+const updatedLabel = updated
+  ? new Intl.DateTimeFormat('es-ES', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(updated)
+  : null;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonicalUrl}
+  noindex={noindex}
+  jsonLd={jsonLd}
+  breadcrumbs={schemaBreadcrumbs}
+>
+  <Breadcrumbs items={trail} />
+
+  <header class="on-field mt-4 bg-field">
+    <div class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+      <h1 class="font-display text-3xl text-field-text sm:text-4xl">{h1}</h1>
+      <p class="mt-4 max-w-2xl text-field-muted">{description}</p>
+      <a
+        href="/contacto/"
+        class="mt-7 inline-flex items-center rounded-button bg-paper px-5 py-3 font-semibold text-ink transition hover:bg-tint"
+      >
+        Pedir una valoración
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <article class="service-prose mx-auto max-w-3xl px-6 py-12">
+      <Content />
+    </article>
+
+    <div class="mx-auto max-w-3xl px-6">
+      <p class="border-t border-line pt-4 text-sm text-muted">
+        Contenido revisado por {clinic.doctor.name}, revisor médico de {clinic.name}.
+        {updatedLabel && <> Última revisión: {updatedLabel}.</>}
+      </p>
+    </div>
+
+    <FaqBlock items={faq} />
+    <RelatedServices items={relatedItems} />
+    <NapBlock />
+    <CtaBand />
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  /*
+   * Reading styles for the MDX body. The `@theme` tokens from
+   * `src/styles/global.css` are reused as-is; no new colours are introduced and
+   * no typography plugin is added (the package does not depend on one).
+   */
+  .service-prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .service-prose :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .service-prose :global(h2) {
+    margin-top: 2.75rem;
+    font-size: 1.625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .service-prose :global(h3) {
+    margin-top: 2rem;
+    font-size: 1.1875rem;
+  }
+
+  .service-prose :global(p),
+  .service-prose :global(ul),
+  .service-prose :global(ol) {
+    margin-top: 1rem;
+  }
+
+  .service-prose :global(ul),
+  .service-prose :global(ol) {
+    padding-left: 1.25rem;
+  }
+
+  .service-prose :global(ul) {
+    list-style: disc;
+  }
+
+  .service-prose :global(ol) {
+    list-style: decimal;
+  }
+
+  .service-prose :global(li) {
+    margin-top: 0.5rem;
+  }
+
+  .service-prose :global(li)::marker {
+    color: var(--color-muted);
+  }
+
+  .service-prose :global(a) {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .service-prose :global(strong) {
+    font-weight: 600;
+  }
+
+  .service-prose :global(blockquote) {
+    margin-top: 1.5rem;
+    border-left: 3px solid var(--color-line);
+    padding-left: 1rem;
+    color: var(--color-muted);
+  }
+</style>

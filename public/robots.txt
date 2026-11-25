@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Debe coincidir con la constante `SITE` de astro.config.mjs (TODO(dominio)).
+# @astrojs/sitemap genera sitemap-index.xml en la raíz del build.
+Sitemap: https://goi.example.com/sitemap-index.xml

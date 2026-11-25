@@ -1,0 +1,64 @@
+---
+/**
+ * The four service silos as link cards.
+ *
+ * The data lives here rather than in a page because two transversal pages (the
+ * home and `/clinica-dental-ciudad-real/`) render the same four destinations,
+ * and the silo URLs must come from `src/lib/routes.ts` — the single table for
+ * service paths — instead of being typed twice.
+ *
+ * The copy describes what each page answers, not a result: no duration, no
+ * price and no promise of success, because none of that is verified yet.
+ */
+import { servicePath } from '../lib/routes';
+
+export interface Props {
+  /** Section heading; the level is fixed at h2 (one card grid per page). */
+  heading?: string;
+}
+
+const { heading = 'Tratamientos' } = Astro.props;
+
+const silos = [
+  {
+    href: servicePath('implantes-dentales'),
+    title: 'Implantes dentales',
+    text: 'Qué se estudia antes de colocar un implante, cómo se planifica y en qué casos no es la primera opción.',
+  },
+  {
+    href: servicePath('estetica-dental'),
+    title: 'Estética dental',
+    text: 'Lo que cambia el aspecto de tus dientes, qué se puede esperar de cada tratamiento y qué límites tiene.',
+  },
+  {
+    href: servicePath('alineadores-invisibles'),
+    title: 'Alineadores invisibles',
+    text: 'Alinear los dientes con férulas transparentes: para quién sirve, qué exige por tu parte y qué no resuelve.',
+  },
+  {
+    href: servicePath('odontopediatria'),
+    title: 'Odontopediatría',
+    text: 'La primera visita de un niño, cómo la preparamos y qué hacemos para que la consulta no dé miedo.',
+  },
+];
+---
+
+<section aria-label={heading} class="mx-auto max-w-3xl px-6 py-12">
+  <h2 class="font-display text-2xl">{heading}</h2>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    {
+      silos.map((silo) => (
+        <li>
+          <a
+            href={silo.href}
+            class="flex h-full flex-col rounded-card border border-line bg-paper p-5 transition hover:border-field hover:bg-tint"
+          >
+            <span class="font-display text-lg font-semibold text-ink">{silo.title}</span>
+            <span class="mt-2 text-sm text-muted">{silo.text}</span>
+            <span class="mt-4 text-sm font-semibold text-link">Ver más →</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,35 @@
+---
+/**
+ * Closing call-to-action band on the field surface (`bg-field` + `on-field` so
+ * focus rings switch to the paper colour).
+ *
+ * The copy is deliberately procedural: it invites a visit, it does not promise
+ * a result. `/contacto/` is the single CTA destination for the whole site.
+ */
+export interface Props {
+  title?: string;
+  text?: string;
+  href?: string;
+  label?: string;
+}
+
+const {
+  title = 'Ven a conocernos',
+  text = 'Cuéntanos qué te pasa y te explicamos qué se puede hacer en tu caso, en qué orden y con qué límites. Sin prisas, sin juicios y con criterio.',
+  href = '/contacto/',
+  label = 'Pedir una valoración',
+} = Astro.props;
+---
+
+<section class="on-field bg-field" aria-label={title}>
+  <div class="mx-auto max-w-3xl px-6 py-12">
+    <h2 class="font-display text-2xl text-field-text">{title}</h2>
+    <p class="mt-3 max-w-2xl text-field-muted">{text}</p>
+    <a
+      href={href}
+      class="mt-6 inline-flex items-center rounded-button bg-paper px-5 py-3 font-semibold text-ink transition hover:bg-tint"
+    >
+      {label}
+    </a>
+  </div>
+</section>

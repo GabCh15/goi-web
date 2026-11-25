@@ -1,0 +1,81 @@
+---
+/**
+ * Footer for the transversal pages: minimal identification plus the legal and
+ * navigation links.
+ *
+ * Why it is a component and not part of `BaseLayout`: the layout belongs to the
+ * SEO layer and is shared with the service silos (another task), so a global
+ * footer cannot be wired there from here. The pages that render it are the ones
+ * that need the legal pages reachable — a legal notice nobody can link to is
+ * useless.
+ *
+ * No props: the content is identical on every page and every value comes from
+ * `src/data/clinic.ts` (NAP) or the route inventory below.
+ */
+import { clinic } from '../data/clinic';
+
+const siteLinks = [
+  { label: 'Inicio', href: '/' },
+  { label: 'La clínica en Ciudad Real', href: '/clinica-dental-ciudad-real/' },
+  { label: 'Implantes dentales', href: '/implantes-dentales/' },
+  { label: 'Quién te atiende', href: `/equipo/${clinic.doctor.slug}/` },
+  { label: 'Contacto', href: '/contacto/' },
+];
+
+// Spanish clinic legal pages (LSSI + RGPD). Each one is `noindex` until its
+// text carries real company data; they are linked anyway so the structure is
+// reachable and reviewable.
+const legalLinks = [
+  { label: 'Aviso legal', href: '/aviso-legal/' },
+  { label: 'Política de privacidad', href: '/privacidad/' },
+  { label: 'Política de cookies', href: '/cookies/' },
+];
+---
+
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-3xl px-6 py-10 text-sm text-muted">
+    <p class="font-display text-base font-semibold text-ink">
+      {clinic.name} · {clinic.legalName}
+    </p>
+    <address class="mt-2 not-italic">
+      <span class="block">{clinic.address.street}</span>
+      <span class="block">{clinic.address.city}</span>
+      <a href={`tel:${clinic.phoneTel}`} class="mt-2 inline-block text-link hover:underline">
+        {clinic.phone}
+      </a>
+    </address>
+
+    <nav aria-label="Enlaces del sitio" class="mt-6">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        {
+          siteLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-link hover:underline">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav aria-label="Información legal" class="mt-4">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        {
+          legalLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-link hover:underline">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <p class="mt-6 text-xs">
+      El contenido de este sitio es informativo: no sustituye una consulta ni un
+      diagnóstico en la clínica.
+    </p>
+  </div>
+</footer>
