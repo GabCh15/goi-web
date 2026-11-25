@@ -50,18 +50,38 @@ jobs:
     name: publicar en el VPS
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Sin los cuatro secretos no hay a dónde publicar: el job se salta en vez de
-    # fallar. (En un fork, GitHub no expone los secretos del repo original.)
-    if: ${{ secrets.VPS_HOST != '' && secrets.VPS_USER != '' && secrets.VPS_SSH_KEY != '' && secrets.VPS_PATH != '' }}
+    # `secrets` no está disponible en `jobs.<id>.if` (contexto inválido: el
+    # workflow falla al instante). La guarda vive en el primer step, que expone
+    # las variables como env del job y decide si se publica o no.
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
     steps:
+      # Si falta configuración, el job termina en verde con la publicación
+      # salteada: un repo recién creado no debe fallar en cada push.
+      - name: Comprobar si hay destino de despliegue
+        id: destino
+        run: |
+          set -euo pipefail
+          if [ -z "${VPS_HOST:-}" ] || [ -z "${VPS_USER:-}" ] || [ -z "${VPS_SSH_KEY:-}" ]; then
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sin VPS_HOST, VPS_USER o VPS_SSH_KEY: este push no publica nada."
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.destino.outputs.listo == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.destino.outputs.listo == 'true'
         with:
           node-version: 22
           cache: npm
 
       - name: Compilar
+        if: steps.destino.outputs.listo == 'true'
         run: |
           set -euo pipefail
           npm ci
@@ -69,12 +89,14 @@ jobs:
           test -f dist/index.html
 
       - name: Comprobar el repo
+        if: steps.destino.outputs.listo == 'true'
         run: |
           set -euo pipefail
           npm run check
           npm test
 
       - name: Guardar la clave del servidor
+        if: steps.destino.outputs.listo == 'true'
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
@@ -86,12 +108,16 @@ jobs:
           echo "VPS_SSH_KEY_FILE=$key" >> "$GITHUB_ENV"
 
       - name: Comprobar el acceso y la ruta
+        if: steps.destino.outputs.listo == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PATH: ${{ secrets.VPS_PATH }}
         run: |
           set -euo pipefail
+          # Ruta por defecto: la convención del servidor de Fades (/srv/otros/<sitio>).
+          # Si el secreto VPS_PATH no existe, publica acá; si existe, manda el secreto.
+          VPS_PATH="${VPS_PATH:-/srv/otros/goi/dist}"
           SSH="ssh -i $VPS_SSH_KEY_FILE -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
           $SSH "$VPS_USER@$VPS_HOST" "VPS_PATH='$VPS_PATH' bash -s" <<'REMOTO'
           set -euo pipefail
@@ -106,13 +132,15 @@ jobs:
           REMOTO
 
       - name: Publicar dist/ en el servidor
+        if: steps.destino.outputs.listo == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PATH: ${{ secrets.VPS_PATH }}
         run: |
           set -euo pipefail
-          # VPS_PATH viene de un secreto: puede traer barra final. Se quita para
+          VPS_PATH="${VPS_PATH:-/srv/otros/goi/dist}"
+          # VPS_PATH puede traer barra final. Se quita para
           # no dejar `//` en el destino.
           VPS_PATH="${VPS_PATH%/}"
           SSH="ssh -i $VPS_SSH_KEY_FILE -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
@@ -121,12 +149,14 @@ jobs:
           rsync -az --delete --chmod=D755,F644 -s -e "$SSH" dist/ "$VPS_USER@$VPS_HOST:$VPS_PATH/"
 
       - name: Comprobar lo publicado
+        if: steps.destino.outputs.listo == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PATH: ${{ secrets.VPS_PATH }}
         run: |
           set -euo pipefail
+          VPS_PATH="${VPS_PATH:-/srv/otros/goi/dist}"
           VPS_PATH="${VPS_PATH%/}"
           SSH="ssh -i $VPS_SSH_KEY_FILE -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
           $SSH "$VPS_USER@$VPS_HOST" "VPS_PATH='$VPS_PATH' bash -s" <<'REMOTO'
