@@ -1,0 +1,52 @@
+# Integración continua del sitio de la Clínica Dental Goi.
+#
+# Qué comprueba, en este orden, en cada push a cualquier rama y en cada pull
+# request:
+#   1. `npm ci`            — instala exactamente lo que fija package-lock.json.
+#   2. `npm run check`     — `astro check`: TypeScript en .astro y .ts. Un error
+#                            de tipos frenan el run.
+#   3. `npm run build`     — compila a dist/ (es lo que después se publica).
+#   4. `npm test`          — `node --test`: audita el dist/ recién compilado
+#                            (rutas, canónicas, JSON-LD, sitemap, robots.txt,
+#                            terceros, voseo). Los tests leen dist/, así que el
+#                            build tiene que ir ANTES: si se invierte el orden,
+#                            la suite falla diciéndolo.
+#
+# Cualquier paso que devuelva distinto de 0 deja el job en rojo (comportamiento
+# por defecto de los `run:` en GitHub Actions). Este workflow NO despliega: el
+# despliegue vive en desplegar-vps.yml.
+name: ci
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: check + build + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos
+        run: npm run check
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Auditar el build
+        run: npm test

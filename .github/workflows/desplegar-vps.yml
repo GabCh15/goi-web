@@ -1,0 +1,137 @@
+# Despliegue del sitio de la Clínica Dental Goi a un VPS por rsync + ssh.
+#
+# Publica un solo artefacto, el sitio estático (`dist/`): compila, audita el
+# build con los mismos tests que el CI y sólo entonces sincroniza `dist/` en el
+# directorio que indique `VPS_PATH`.
+#
+# ── Secretos que necesita (Settings → Secrets and variables → Actions) ───────
+#   VPS_HOST     host o IP del servidor. Obligatorio, SIN valor por defecto.
+#   VPS_USER     usuario SSH dueño de `VPS_PATH`. Obligatorio, sin valor por
+#                defecto.
+#   VPS_SSH_KEY  llave privada de ese usuario, propia de este repo y autorizada
+#                una vez en su `~/.ssh/authorized_keys`. Obligatoria; va al
+#                fichero temporal con umask 077 y no se imprime nunca.
+#   VPS_PATH     ruta ABSOLUTA del servidor donde se publica el build (el
+#                `root` que sirve el servidor web). Obligatoria, sin valor por
+#                defecto: este workflow no adivina rutas.
+#
+# Los cuatro nombres son los únicos valores específicos del entorno que este
+# workflow conoce. No hay hostnames, usuarios ni rutas escritos aquí: si falta
+# cualquiera de los cuatro secretos, el job se SALTA (no falla) — es lo que pasa
+# en un fork o en un repo recién creado, donde `secrets` llega vacío.
+#
+# Qué asume del servidor (no lo crea ni lo configura):
+#   - `rsync` y un servidor SSH alcanzable desde el runner.
+#   - `VPS_PATH` existente y escribible por `VPS_USER`.
+#   - `VPS_PATH` dedicado a este build: el rsync va con `--delete`, así que
+#     refleja `dist/` tal cual y borra lo que ya no se genera. No apuntes
+#     `VPS_PATH` a un directorio con ficheros ajenos al build.
+#   - el servidor web ya sirve ese directorio; este workflow no reinicia
+#     servicios ni toca su configuración.
+#
+# El orden es el del CI: `npm ci` → `npm run check` → `npm run build` →
+# `npm test` → publicar. Si el build o los tests fallan, no se toca el servidor.
+name: desplegar-vps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desplegar-goi-web
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: publicar en el VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Sin los cuatro secretos no hay a dónde publicar: el job se salta en vez de
+    # fallar. (En un fork, GitHub no expone los secretos del repo original.)
+    if: ${{ secrets.VPS_HOST != '' && secrets.VPS_USER != '' && secrets.VPS_SSH_KEY != '' && secrets.VPS_PATH != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Compilar
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          test -f dist/index.html
+
+      - name: Comprobar el repo
+        run: |
+          set -euo pipefail
+          npm run check
+          npm test
+
+      - name: Guardar la clave del servidor
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/vps_ssh_key"
+          printf '%s\n' "$(printf '%s' "$VPS_SSH_KEY" | tr -d '\r')" > "$key"
+          chmod 600 "$key"
+          echo "VPS_SSH_KEY_FILE=$key" >> "$GITHUB_ENV"
+
+      - name: Comprobar el acceso y la ruta
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+        run: |
+          set -euo pipefail
+          SSH="ssh -i $VPS_SSH_KEY_FILE -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+          $SSH "$VPS_USER@$VPS_HOST" "VPS_PATH='$VPS_PATH' bash -s" <<'REMOTO'
+          set -euo pipefail
+          command -v rsync >/dev/null || { echo "ERROR: falta rsync en el servidor" >&2; exit 1; }
+          case "$VPS_PATH" in
+            /*) ;;
+            *) echo "ERROR: VPS_PATH tiene que ser una ruta absoluta ('$VPS_PATH')" >&2; exit 1 ;;
+          esac
+          [ -d "$VPS_PATH" ] || { echo "ERROR: VPS_PATH no existe en el servidor ('$VPS_PATH')" >&2; exit 1; }
+          [ -w "$VPS_PATH" ] || { echo "ERROR: $USER no puede escribir en VPS_PATH ('$VPS_PATH')" >&2; exit 1; }
+          echo "servidor listo para publicar en $VPS_PATH"
+          REMOTO
+
+      - name: Publicar dist/ en el servidor
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+        run: |
+          set -euo pipefail
+          # VPS_PATH viene de un secreto: puede traer barra final. Se quita para
+          # no dejar `//` en el destino.
+          VPS_PATH="${VPS_PATH%/}"
+          SSH="ssh -i $VPS_SSH_KEY_FILE -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+          # `-s` protege la ruta remota de la expansión del shell: si VPS_PATH
+          # tuviera espacios, rsync la trata como un solo argumento.
+          rsync -az --delete --chmod=D755,F644 -s -e "$SSH" dist/ "$VPS_USER@$VPS_HOST:$VPS_PATH/"
+
+      - name: Comprobar lo publicado
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PATH: ${{ secrets.VPS_PATH }}
+        run: |
+          set -euo pipefail
+          VPS_PATH="${VPS_PATH%/}"
+          SSH="ssh -i $VPS_SSH_KEY_FILE -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+          $SSH "$VPS_USER@$VPS_HOST" "VPS_PATH='$VPS_PATH' bash -s" <<'REMOTO'
+          set -euo pipefail
+          [ -f "$VPS_PATH/index.html" ] || { echo "ERROR: tras el rsync no hay $VPS_PATH/index.html" >&2; exit 1; }
+          [ -f "$VPS_PATH/sitemap-index.xml" ] || { echo "ERROR: tras el rsync no hay $VPS_PATH/sitemap-index.xml (el build se publicó incompleto)" >&2; exit 1; }
+          echo "dist publicado en $VPS_PATH"
+          REMOTO
