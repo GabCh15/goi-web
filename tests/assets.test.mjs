@@ -1,7 +1,7 @@
 /**
  * Brand assets of the built site: the files in `public/`, the favicon and
- * social-image tags every page has to declare, and the mark `<img>` of the
- * header lockup.
+ * social-image tags every page has to declare, the mark `<img>` of the header
+ * lockup, and the clinical photographs the home (composición «Galería») uses.
  *
  * Like `tests/site.test.mjs`, this suite looks at the COMPILED output (`dist/`),
  * so the build has to exist first: `npm run build && npm test`.
@@ -112,6 +112,63 @@ function published(dist, href) {
     href.startsWith('/') &&
     !href.startsWith('//') &&
     existsSync(join(dist, href.replace(/^\//, '')))
+  );
+}
+
+/**
+ * Medidas reales de un WebP, leídas de su cabecera (no del nombre del fichero).
+ *
+ * Contenedor RIFF: `RIFF` + tamaño + `WEBP` + un primer chunk que dice cómo se
+ * guardaron las medidas. Se soportan las tres variantes que puede emitir un
+ * codificador, porque el asset llega de fuera del repo y no se re-codifica:
+ *   VP8X → lienzo extendido (1 + 24 bits LE de ancho y de alto).
+ *   VP8L → sin pérdida (14 bits de ancho-1 y 14 de alto-1).
+ *   VP8  → con pérdida (16 bits LE, de los que valen los 14 bajos).
+ */
+function webpSize(file) {
+  const bytes = readFileSync(file);
+  const label = String(file);
+  assert.ok(
+    bytes.length >= 30,
+    `El WebP ${label} mide ${bytes.length} bytes: no llega a la cabecera, así que no se ` +
+      'pueden leer sus medidas. Vuelve a copiarlo desde el material de la clínica.',
+  );
+  assert.equal(
+    bytes.toString('ascii', 0, 4),
+    'RIFF',
+    `${label} no es un WebP (falta la firma RIFF). El material de la clínica se copia ` +
+      'tal cual, sin re-codificar a otro formato.',
+  );
+  assert.equal(
+    bytes.toString('ascii', 8, 12),
+    'WEBP',
+    `${label} es un RIFF pero no un WebP (falta la marca WEBP).`,
+  );
+
+  const chunk = bytes.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') {
+    return { width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3) };
+  }
+  if (chunk === 'VP8L') {
+    const bits = bytes.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === 'VP8 ') {
+    const startCode = bytes.subarray(23, 26).toString('hex');
+    assert.equal(
+      startCode,
+      '9d012a',
+      `${label} empieza con el chunk VP8 pero sin el código de sincronización ` +
+        '(`9d012a`): el fichero está truncado o corrupto.',
+    );
+    return {
+      width: bytes.readUInt16LE(26) & 0x3fff,
+      height: bytes.readUInt16LE(28) & 0x3fff,
+    };
+  }
+  assert.fail(
+    `${label} no declara las medidas en un chunk conocido (encontrado "${chunk}"). ` +
+      'Los WebP que publica el sitio son VP8X, VP8L o VP8.',
   );
 }
 
@@ -266,6 +323,118 @@ test("cada página declara og:image y twitter:image en el dominio del sitio", ()
       `\`og:image\` → \`${OG_IMAGE_PATH}\` (${OG_IMAGE_WIDTH}×${OG_IMAGE_HEIGHT}) derivada ` +
       'del `site` cuando la página no pasa la suya. Una URL absoluta de otro dominio, o un ' +
       'fichero que no está en `dist/`, deja la tarjeta rota al compartir.',
+  );
+});
+
+// ── Fotografías clínicas de la home ──────────────────────────────────────────
+
+/**
+ * Las tres fotografías que trae la home desde el material de la clínica: el
+ * equipo en la consulta y dos comparativas antes/después.
+ *
+ * Se listan aquí (y no se descubren del HTML) porque la lista es el contrato: si
+ * la home deja de usar una, este suite tiene que decirlo en vez de encogerse en
+ * silencio.
+ */
+const HOME_PHOTOS = [
+  'img/equipo-goi.webp',
+  'img/antes-despues-1.webp',
+  'img/antes-despues-3.webp',
+];
+
+/**
+ * La home publicada (`dist/index.html`). Es la única página que monta la
+ * composición «Galería»; se busca por su ruta en el build, no por ser la
+ * primera del recorrido.
+ */
+function homePage() {
+  const dist = distDir();
+  const file = join(dist, 'index.html');
+  assert.ok(
+    existsSync(file),
+    `No hay home compilada en ${file}. Los tests leen dist/, así que el build tiene ` +
+      'que correr antes: `npm run build` y después `npm test`.',
+  );
+  return readFileSync(file, 'utf8');
+}
+
+/** `<img>` del HTML compilado cuyo `src` es exactamente `path`. */
+function imagesFor(html, path) {
+  return [...html.matchAll(/<img\b[^>]*>/g)]
+    .map(([tag]) => tag)
+    .filter((tag) => attr(tag, 'src') === path);
+}
+
+test(`las ${HOME_PHOTOS.length} fotografías de la home están en public/ y en dist/`, () => {
+  const dist = distDir();
+  const missing = [];
+  for (const name of HOME_PHOTOS) {
+    const source = join(publicDir(), name);
+    const built = join(dist, name);
+    if (!existsSync(source)) {
+      missing.push(`public/${name} (no existe)`);
+      continue;
+    }
+    if (statSync(source).size === 0) {
+      missing.push(`public/${name} (0 bytes)`);
+      continue;
+    }
+    if (!existsSync(built)) {
+      missing.push(`dist/${name} (no se publicó)`);
+      continue;
+    }
+    // `public/` se copia byte a byte: un re-encode (o un reescalado) del WebP
+    // cambiaría las medidas que el HTML declara y provocaría un salto de maqueta.
+    if (!readFileSync(source).equals(readFileSync(built))) {
+      missing.push(`dist/${name} (no es copia byte a byte de public/${name})`);
+    }
+  }
+  assert.deepEqual(
+    missing,
+    [],
+    `Fotografías de la home ausentes o alteradas: ${missing.join('; ')}. Se copian desde ` +
+      '`clinicas/apps/public/img/goi-estetica/` a `public/img/` y `astro build` las publica ' +
+      'en `dist/img/` sin tocarlas; un WebP re-codificado o reescalado deja de coincidir con ' +
+      'el `width`/`height` que declara el HTML.',
+  );
+});
+
+test('la home referencia cada fotografía con alt, width y height reales', () => {
+  const html = homePage();
+  const wrong = [];
+  for (const name of HOME_PHOTOS) {
+    const path = `/${name}`;
+    const tags = imagesFor(html, path);
+    if (tags.length !== 1) {
+      wrong.push(`${path} (${tags.length} <img> en la home, se esperaba 1)`);
+      continue;
+    }
+    const tag = tags[0];
+    const alt = attr(tag, 'alt');
+    if (alt === null || alt.trim() === '') {
+      wrong.push(`${path} (alt ${alt === null ? 'ausente' : 'vacío'})`);
+    }
+    const width = Number(attr(tag, 'width'));
+    const height = Number(attr(tag, 'height'));
+    if (!(width > 0) || !(height > 0)) {
+      wrong.push(`${path} (sin width/height explícitos)`);
+      continue;
+    }
+    const size = webpSize(join(publicDir(), name));
+    if (width !== size.width || height !== size.height) {
+      wrong.push(
+        `${path} (declara ${width}×${height} y el WebP mide ${size.width}×${size.height})`,
+      );
+    }
+  }
+  assert.deepEqual(
+    wrong,
+    [],
+    `Fotografías mal publicadas en la home: ${wrong.join('; ')}. Cada una necesita un ` +
+      '`alt` descriptivo (describe la foto, no la repite como adorno), y `width`/`height` ' +
+      'con la medida intrínseca REAL del fichero —se lee de la cabecera WebP, no del ' +
+      'nombre— para que la caja quede reservada antes de decodificar y nada se mueva al ' +
+      'cargar.',
   );
 });
 

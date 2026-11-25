@@ -1,0 +1,116 @@
+---
+/**
+ * Los cuatro silos de tratamiento como filas horizontales anchas, no como
+ * tarjetas: nombre en tipografía de titular, una línea de descripción y toda la
+ * fila como enlace.
+ *
+ * Se extrae de la home (composición «Galería») para que el patrón se reutilice
+ * en otras páginas transversales. Las rutas salen de `src/lib/routes.ts` y no se
+ * escriben a mano: es la tabla única de URLs de servicio, y una ruta inventada
+ * aquí sería un 404 silencioso.
+ *
+ * La descripción de cada fila es la del contenido propio del sitio (el campo
+ * `description` del `.mdx` de cada silo, recortado a una línea), no copy nuevo:
+ * lo que la fila promete es lo que la página de destino responde. Nada de
+ * duración, precio ni promesa de resultado, porque sigue sin estar verificado.
+ *
+ * DESVIACIÓN DEL TABLERO (`design/goi-seo/25-galeria.html`): el dibujo pone una
+ * miniatura de 220×148 a la izquierda de cada fila. Aquí NO hay miniatura. La
+ * clínica solo tiene dos fotografías clínicas (las de «Antes y después») y
+ * repetirlas cuatro veces abarataría tanto las filas como la propia galería:
+ * convertiría dos casos reales en un patrón decorativo. La fila se sostiene con
+ * la tipografía y la flecha, y las fotos quedan solo donde significan algo.
+ *
+ * En ≤680px la fila apila su texto: el nombre y la descripción van en una
+ * columna y la flecha baja al final, sin scroll horizontal a 360px.
+ */
+import { servicePath } from '../lib/routes';
+
+export interface TreatmentRow {
+  /** Ruta pública del silo, con barra inicial y final. */
+  href: string;
+  title: string;
+  /** Una sola línea: el gancho de la página de destino. */
+  text: string;
+}
+
+export interface Props {
+  heading?: string;
+  /** Etiqueta corta a la derecha del titular; se omite si llega vacía. */
+  note?: string;
+  rows?: TreatmentRow[];
+}
+
+const {
+  heading = 'Tratamientos',
+  note = 'Cuatro puertas de entrada',
+  rows = [
+    {
+      href: servicePath('implantes-dentales'),
+      title: 'Implantes dentales',
+      text: 'Qué es un implante, cómo se planifica y en qué casos no es la primera opción.',
+    },
+    {
+      href: servicePath('estetica-dental'),
+      title: 'Estética dental',
+      text: 'Qué cambia la estética dental y qué no, y en qué se diferencian carillas, blanqueamiento y diseño de sonrisa.',
+    },
+    {
+      href: servicePath('ortodoncia'),
+      title: 'Ortodoncia',
+      text: 'Qué mueve la ortodoncia y por qué, las dos familias de aparatos y qué pasa al terminar.',
+    },
+    {
+      href: servicePath('odontopediatria'),
+      title: 'Odontopediatría',
+      text: 'La primera visita de tu hijo: cómo prepararla en casa, qué se revisa y en qué orden.',
+    },
+  ],
+} = Astro.props;
+---
+
+<section
+  aria-labelledby="tratamientos-titulo"
+  class="mx-auto max-w-3xl px-6 pt-20 min-[901px]:pt-24"
+>
+  <div
+    class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b border-line pb-6"
+  >
+    <h2
+      id="tratamientos-titulo"
+      class="font-display text-[2.5rem] leading-[1.08] tracking-[-0.032em] text-ink"
+    >
+      {heading}
+    </h2>
+    {
+      note && (
+        <span class="font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+          {note}
+        </span>
+      )
+    }
+  </div>
+
+  <ul>
+    {
+      rows.map((row) => (
+        <li>
+          <a
+            href={row.href}
+            class="group grid grid-cols-1 items-center gap-y-1 py-6 min-[681px]:grid-cols-[minmax(0,1fr)_2rem] min-[681px]:gap-x-10"
+          >
+            <span class="min-w-0">
+              <span class="block font-display text-2xl leading-[1.2] tracking-[-0.02em] text-ink group-hover:text-link">
+                {row.title}
+              </span>
+              <span class="mt-1.5 block text-muted">{row.text}</span>
+            </span>
+            <span aria-hidden="true" class="text-link min-[681px]:justify-self-end">
+              →
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

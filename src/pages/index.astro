@@ -2,33 +2,38 @@
 /**
  * Home del sitio: la página de marca y la puerta de los cuatro silos.
  *
- * Orden: banda de marca con el `<h1>` y las acciones, texto de apoyo sobre
- * papel justo debajo, tratamientos, cómo trabajamos, qué está verificado, NAP y
- * cierre con `CtaBand`.
+ * Composición «Galería» (`design/goi-seo/25-galeria.html`), aprobada como
+ * dibujo: hero partido —texto a la izquierda, foto del equipo a la derecha, a
+ * sangre por el borde derecho—, comparativa «antes y después» y los cuatro
+ * tratamientos en filas horizontales. Cierra con el NAP y la banda de CTA, como
+ * el resto de páginas transversales.
  *
  * Regla de la banda (`design/system.md` §6): blanco sobre `--color-field`
- * `#0E93A6` mide 3.66:1 y solo pasa como TEXTO GRANDE (24px, o 18.66px en
- * negrita). La banda lleva el lockup, el `<h1>` y las dos acciones; el párrafo
- * de apoyo y el resto del texto viven sobre papel, en `--color-ink` /
- * `--color-muted`. Las dos acciones van a 19px/700 —la secundaria necesita esa
- * talla para que su etiqueta blanca sea legal— y el botón primario es relleno
- * blanco con etiqueta `--color-ink` `#1F4A53` (9.71:1).
+ * `#0E93A6` mide 3.66:1 y solo pasa como TEXTO GRANDE. El hero NO es una banda:
+ * vive sobre papel, así que el `<h1>` va en `--color-ink` y el párrafo en
+ * `--color-muted`. El botón primario se rellena con `--color-field-deep`
+ * `#1F4A53` y etiqueta blanca (9.71:1), legal a cualquier talla; el secundario
+ * se queda en contorno sobre papel. `BrandMark` usa la variante `ink`: la
+ * `paper` es para la banda azul, y aquí el fondo es blanco.
  *
- * Datos: todo sale de `src/data/clinic.ts`. No hay horarios, coordenadas,
- * email ni NIF verificados, así que no se mencionan en ningún sitio: el bloque
- * de confianza publica solo lo comprobado (una sede, el nombre del doctor y el
- * teléfono).
+ * Desviación del dibujo, ya documentada en `TreatmentRows.astro`: las filas de
+ * tratamiento no repiten miniatura. La clínica solo tiene dos fotografías
+ * clínicas y usarlas cuatro veces abarataría las filas y la galería.
+ *
+ * Datos: todo sale de `src/data/clinic.ts`. No hay horarios, coordenadas, email
+ * ni NIF verificados, así que no se mencionan en ningún sitio.
  *
  * JSON-LD: `Dentist` mediante la fábrica de `src/lib/seo.ts`, que define el nodo
- * `/#dentist`. Es el único lugar que lo define en esta tarea; las demás páginas
- * solo lo referencian por `@id`.
+ * `/#dentist`. Es el único lugar que lo define; las demás páginas solo lo
+ * referencian por `@id`.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandMark from '../components/BrandMark.astro';
 import CtaBand from '../components/CtaBand.astro';
+import GalleryPair from '../components/GalleryPair.astro';
 import NapBlock from '../components/NapBlock.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import TreatmentCards from '../components/TreatmentCards.astro';
+import TreatmentRows from '../components/TreatmentRows.astro';
 import { clinic } from '../data/clinic';
 import { generateDentistSchema } from '../lib/seo';
 
@@ -43,26 +48,20 @@ const description =
   `Clínica dental en ${clinic.address.city} con una sola sede, en ${clinic.address.street}. ` +
   `Contenido revisado por ${clinic.doctor.name}. Sin prisas, sin juicios.`;
 
-const steps = [
-  {
-    number: '01',
-    title: 'Diagnóstico',
-    text:
-      'Empezamos escuchando qué te pasa y desde cuándo. Después miramos: exploración, pruebas de imagen si hacen falta y qué esperas tú del tratamiento. Nada se decide en la primera charla.',
-  },
-  {
-    number: '02',
-    title: 'Presupuesto por escrito',
-    text:
-      'Antes de empezar tienes el plan por escrito: qué se hace, en qué orden, qué cuesta cada parte y qué alternativas existen. Si un tratamiento no está indicado en tu caso, te lo decimos.',
-  },
-  {
-    number: '03',
-    title: 'Acompañamiento',
-    text:
-      'Durante el tratamiento sabes en qué punto estás y qué toca después: revisiones, cuidados en casa y a quién llamar si algo no va como esperabas.',
-  },
-];
+/**
+ * Foto del equipo en la consulta. Las medidas son las del fichero
+ * (`public/img/equipo-goi.webp`, 1448×1086): el WebP no se re-encodea ni se
+ * reescala, así que `width`/`height` reservan la caja real y el hero no salta al
+ * cargar.
+ */
+const heroPhoto = {
+  src: '/img/equipo-goi.webp',
+  width: 1448,
+  height: 1086,
+  alt:
+    'Dos dentistas de Clínica Dental Goi, con pijama quirúrgico azul y gafas, ' +
+    'sonriendo en la consulta; detrás se ven una radiografía panorámica y el equipo dental.',
+};
 
 const jsonLd = [generateDentistSchema(site.href)];
 ---
@@ -73,98 +72,70 @@ const jsonLd = [generateDentistSchema(site.href)];
   canonical={canonicalUrl}
   jsonLd={jsonLd}
 >
-  <header class="on-field bg-field">
-    <div class="mx-auto max-w-3xl px-6 py-14 sm:py-20">
-      <BrandMark variant="paper" />
-      <h1 class="mt-4 font-display text-4xl text-field-text sm:text-5xl">
+  <!--
+    Hero partido: dos columnas a sangre. La foto ocupa el alto del hero y llega
+    al borde derecho del viewport; en ≤900px las columnas se apilan (texto
+    arriba, foto abajo, a ancho completo).
+  -->
+  <header class="grid bg-paper min-[901px]:min-h-[36rem] min-[901px]:grid-cols-2">
+    <div
+      class="flex flex-col px-6 pt-8 pb-10 sm:px-10 min-[901px]:pt-12 min-[901px]:pr-12 min-[901px]:pb-12 min-[901px]:pl-16"
+    >
+      <BrandMark variant="ink" />
+
+      <h1
+        class="mt-10 max-w-[16ch] font-display text-[2.5rem] leading-[1.05] tracking-[-0.038em] text-ink sm:text-5xl min-[901px]:mt-16 min-[901px]:text-[3.5rem]"
+      >
         Clínica dental en {clinic.address.city}
       </h1>
+
+      <p class="mt-5 max-w-[46ch] text-muted">
+        Sin prisas. Sin juicios. Con criterio. Una sola sede en {clinic.address.city}: te
+        explicamos qué te pasa, qué se puede hacer y qué no antes de proponerte nada.
+      </p>
+
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <a
           href="/contacto/"
-          class="inline-flex items-center rounded-button bg-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
+          class="inline-flex items-center rounded-button border border-field-deep bg-field-deep px-5 py-3 font-display text-[1.1875rem] font-bold text-field-text transition hover:border-ink hover:bg-ink"
         >
           Pedir una valoración
         </a>
         <a
           href={`tel:${clinic.phoneTel}`}
-          class="inline-flex items-center rounded-button border border-paper px-5 py-3 font-display text-[1.1875rem] font-bold text-field-text transition hover:bg-field-deep"
+          class="inline-flex items-center rounded-button border border-field-deep px-5 py-3 font-display text-[1.1875rem] font-bold text-ink transition hover:bg-tint"
         >
           Llamar al {clinic.phone}
         </a>
       </div>
+
+      <p
+        class="mt-auto pt-10 font-display text-[11px] font-semibold tracking-[0.16em] text-muted uppercase"
+      >
+        {clinic.name} · {clinic.address.street}
+      </p>
     </div>
+
+    <figure class="m-0 min-w-0 min-[901px]:h-full">
+      <img
+        src={heroPhoto.src}
+        width={heroPhoto.width}
+        height={heroPhoto.height}
+        alt={heroPhoto.alt}
+        class="block h-full w-full object-cover object-[center_30%]"
+      />
+    </figure>
   </header>
 
   <main>
+    <GalleryPair />
+    <TreatmentRows />
+
     <!--
-      Texto de apoyo fuera de la banda: sobre el azul medio el blanco solo pasa
-      como texto grande, así que el párrafo va sobre papel en tinta y en muted.
+      Orden de cierre como en el resto de páginas transversales: NAP y después la
+      banda de CTA. `CtaBand` está documentada como banda de CIERRE; dejar el NAP
+      entre las dos deja la última llamada a la acción antes del pie.
     -->
-    <div class="mx-auto max-w-3xl px-6 pt-10">
-      <p class="max-w-2xl font-display text-xl text-ink sm:text-2xl">
-        Sin prisas. Sin juicios. Con criterio.
-      </p>
-      <p class="mt-4 max-w-2xl text-muted">
-        Una sola sede en {clinic.address.city}. Te explicamos qué te pasa, qué se
-        puede hacer y qué no, antes de proponerte nada.
-      </p>
-    </div>
-
-    <TreatmentCards heading="En qué podemos ayudarte" />
-
-    <section aria-label="Cómo trabajamos" class="mx-auto max-w-3xl px-6 pb-12">
-      <h2 class="font-display text-2xl">Cómo trabajamos</h2>
-      <ol class="mt-6 grid gap-4 sm:grid-cols-3">
-        {
-          steps.map((step) => (
-            <li class="rounded-card border border-line bg-tint p-5">
-              <p class="font-display text-sm font-semibold text-muted">{step.number}</p>
-              <h3 class="mt-2 font-display text-lg">{step.title}</h3>
-              <p class="mt-2 text-sm text-muted">{step.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
-    <section aria-label="Qué puedes comprobar" class="mx-auto max-w-3xl px-6 py-12">
-      <h2 class="font-display text-2xl">Lo que puedes comprobar tú</h2>
-      <p class="mt-3 max-w-2xl text-muted">
-        Preferimos publicar tres datos ciertos que una lista de promesas. Estos
-        son los que están verificados hoy.
-      </p>
-      <dl class="mt-6 space-y-4">
-        <div class="rounded-card border border-line bg-tint p-5">
-          <dt class="font-display text-lg font-semibold text-ink">Una sola sede</dt>
-          <dd class="mt-1 text-muted">
-            {clinic.address.street}, {clinic.address.city}.{' '}
-            <a href="/clinica-dental-ciudad-real/" class="text-link hover:underline">
-              Dónde estamos y cómo llegar
-            </a>
-          </dd>
-        </div>
-        <div class="rounded-card border border-line bg-tint p-5">
-          <dt class="font-display text-lg font-semibold text-ink">Quién responde del contenido</dt>
-          <dd class="mt-1 text-muted">
-            {clinic.doctor.name}, {clinic.legalName}.{' '}
-            <a href={`/equipo/${clinic.doctor.slug}/`} class="text-link hover:underline">
-              Ver su ficha
-            </a>
-          </dd>
-        </div>
-        <div class="rounded-card border border-line bg-tint p-5">
-          <dt class="font-display text-lg font-semibold text-ink">Un teléfono, sin formularios</dt>
-          <dd class="mt-1 text-muted">
-            <a href={`tel:${clinic.phoneTel}`} class="text-link hover:underline">
-              {clinic.phone}
-            </a>
-            . Al otro lado hay una persona: te preguntamos qué te pasa y te damos cita.
-          </dd>
-        </div>
-      </dl>
-    </section>
-
     <NapBlock />
     <CtaBand />
   </main>
