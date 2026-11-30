@@ -1,26 +1,50 @@
 ---
 /**
- * Nota media de Google en la home, sin testimonios inventados.
+ * Nota media de Google y tres reseñas reales de la ficha de la clínica.
  *
- * La referencia del cliente traía tres reseñas con nombre, especialidad y cita
- * textual. No se pudieron verificar: no aparecen ni en su ficha de Google ni en
- * su web, y una de ellas prometía «precios muy razonables», que el sitio no dice
- * en ningún lado. Un testimonio inventado en una web sanitaria es publicidad
- * engañosa, así que se retiraron todos.
+ * Procedencia: reseñas públicas de la ficha de Google de Clínica Dental GOI en
+ * Ciudad Real, citadas de forma textual y abreviadas con puntos suspensivos
+ * donde se recorta. Se publica solo el nombre y la inicial del apellido: el
+ * nombre completo es un dato personal y no hace falta para acreditar la reseña.
+ * Cada tarjeta declara su origen («Reseña en Google») y no se le atribuye una
+ * especialidad ni un tratamiento que la reseña no mencione.
  *
- * Lo que queda es el dato que sí es comprobable: la nota media de 5,0 y el
- * enlace a la ficha, que es donde el paciente lee las reseñas de verdad. Cuando
- * la clínica consiga la autorización escrita de un paciente, se puede añadir su
- * testimonio como tal, sin atribuirlo a Google.
+ * Antes de esta versión hubo tres testimonios inventados, heredados del HTML de
+ * referencia: se retiraron porque las personas no existen y uno de ellos prometía
+ * «precios muy razonables», algo que el sitio no dice en ninguna parte.
  *
  * Las estrellas son decoración (`aria-hidden`): la nota se lee en texto.
  */
+const reviews = [
+  {
+    initials: 'L',
+    author: 'Lola M.',
+    quote:
+      'Excelente clínica en todo el sentido de la palabra. El trato, cordial y afectuoso. Da gusto ' +
+      'ir y encontrar esa cercanía y familiaridad… Javier, el odontólogo, es un profesional de los ' +
+      'pies a la cabeza.',
+  },
+  {
+    initials: 'Q',
+    author: 'Quique P.',
+    quote:
+      'Todo el equipo es encantador, siempre con una sonrisa y un trato cercano que transmite mucha ' +
+      'confianza. Se nota la profesionalidad y el cariño con el que trabajan.',
+  },
+  {
+    initials: 'E',
+    author: 'Enrique D.',
+    quote:
+      'Son impecables en el trato y la calidad del servicio. Las ideas muy claras desde la primera ' +
+      'visita, mi caso no era sencillo y ha sido una experiencia de 10.',
+  },
+];
 ---
 
 <section id="opiniones" class="py-16 lg:py-24 bg-goi-surface">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div
-      class="bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6"
+      class="bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-slate-100 mb-12 flex flex-col md:flex-row items-center justify-between gap-6"
     >
       <div class="flex items-center gap-4">
         <div
@@ -68,6 +92,32 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
         </svg>
       </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+      {
+        reviews.map((review) => (
+          <article class="bg-white p-7 rounded-3xl shadow-soft border border-slate-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-full font-display font-bold flex items-center justify-center bg-goi-cyan-light text-goi-petrol">
+                  {review.initials}
+                </div>
+                <div>
+                  <h4 class="font-display font-bold text-sm text-goi-petrol">{review.author}</h4>
+                  <p class="text-xs text-slate-400">Reseña en Google</p>
+                </div>
+              </div>
+              <div class="flex text-amber-400 mb-3" aria-hidden="true">★★★★★</div>
+              <p class="text-sm text-slate-600 leading-relaxed">«{review.quote}»</p>
+            </div>
+            <div class="pt-4 mt-4 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between">
+              <span>Clínica Dental GOI Ciudad Real</span>
+              <span class="font-semibold text-goi-cyan-dark">5,0 ★</span>
+            </div>
+          </article>
+        ))
+      }
     </div>
   </div>
 </section>
