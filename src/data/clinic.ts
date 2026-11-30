@@ -71,13 +71,6 @@ export interface ClinicDoctor {
   yearsOfExperience: number | null;
 }
 
-/** Persona del equipo que no firma contenido médico. */
-export interface TeamMember {
-  name: string;
-  /** Puesto real, tal como lo declara la clínica. */
-  role: string;
-}
-
 export interface Clinic {
   /** Nombre comercial. */
   name: string;
@@ -129,8 +122,6 @@ export interface Clinic {
   medicalSpecialty: string;
   /** Especialista que revisa el contenido de salud. */
   doctor: ClinicDoctor;
-  /** Equipo completo, del material de la clínica y su perfil profesional. */
-  team: TeamMember[];
 }
 
 export const clinic: Clinic = {
@@ -201,17 +192,4 @@ export const clinic: Clinic = {
     /** «Con 24 años de experiencia», en su propio perfil profesional. */
     yearsOfExperience: 24,
   },
-  /**
-   * El equipo, según la página «Equipo profesional» de su web y el perfil
-   * público de Patricia Gómez Lleras. Importante: Patricia es licenciada en
-   * Bioanálisis y directora clínica, no odontóloga; presentarla como «doctora»
-   * sería una titulación que no tiene.
-   */
-  team: [
-    { name: 'Patricia Gómez Lleras', role: 'Directora clínica · planificación de tratamientos' },
-    { name: 'Celia Sepúlveda Bolaños', role: 'Higienista bucodental' },
-    /* Vicky sustituye a Ángeles Parrilla Corrales, que ya no está en el equipo.
-       El puesto está pendiente de confirmar: no se le atribuye uno que no conste. */
-    { name: 'Vicky Salcedo', role: 'Equipo de clínica dental' },
-  ],
 };
