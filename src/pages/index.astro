@@ -292,7 +292,7 @@ const jsonLd = [generateDentistSchema(site.href)];
                 <div
                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-goi-cyan text-xs font-bold uppercase tracking-wider"
                 >
-                  Dirección Médica y Equipo Multidisciplinar
+                  Dirección Médica
                 </div>
 
                 <div>
@@ -362,6 +362,26 @@ const jsonLd = [generateDentistSchema(site.href)];
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div class="mt-12">
+            <h3 class="font-display font-extrabold text-xl sm:text-2xl text-goi-petrol mb-2">
+              El resto del equipo
+            </h3>
+            <p class="text-sm text-slate-500 mb-6 max-w-2xl">
+              Quien coordina tu tratamiento, quien te atiende en el sillón y quien lleva el
+              instrumental. Con nombre y apellidos, porque también son el motivo por el que vienes.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {
+                clinic.team.map((member) => (
+                  <div class="rounded-2xl border border-slate-100 bg-goi-surface p-6">
+                    <p class="font-display font-bold text-base text-goi-petrol">{member.name}</p>
+                    <p class="text-sm text-slate-600 mt-1 leading-relaxed">{member.role}</p>
+                  </div>
+                ))
+              }
             </div>
           </div>
 
