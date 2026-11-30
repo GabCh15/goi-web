@@ -14,9 +14,18 @@
  */
 const photos = [
   {
+    src: '/img/fachada-goi.webp',
+    width: 512,
+    height: 216,
+    aspect: 'aspect-[21/9]',
+    caption: 'La fachada, en Calle Alamillo Alto 4',
+    alt: 'Fachada de teal de Clínica Dental Goi en Calle Alamillo Alto 4, con el rótulo GOI y el nombre del doctor.',
+  },
+  {
     src: '/img/recepcion-goi.webp',
     width: 1200,
     height: 800,
+    aspect: 'aspect-[4/3]',
     caption: 'Recepción y primera visita',
     alt: 'Miembro del equipo de Clínica Dental GOI atendiendo a una persona en el mostrador de recepción.',
   },
@@ -24,6 +33,7 @@ const photos = [
     src: '/img/unidad-dental-goi.webp',
     width: 1200,
     height: 1800,
+    aspect: 'aspect-[4/3]',
     caption: 'Unidad dental y equipamiento',
     alt: 'Detalle de la unidad dental y el equipamiento de uno de los gabinetes de la clínica.',
   },
@@ -31,6 +41,7 @@ const photos = [
     src: '/img/instrumental-goi.webp',
     width: 1200,
     height: 1800,
+    aspect: 'aspect-[4/3]',
     caption: 'Instrumental preparado',
     alt: 'Miembro del equipo con guantes preparando el instrumental dental antes de la consulta.',
   },
@@ -57,10 +68,10 @@ const access = [
     </p>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
     {
       photos.map((photo) => (
-        <figure class="relative rounded-3xl overflow-hidden border border-slate-100 bg-goi-petrol aspect-[4/3]">
+        <figure class:list={['relative rounded-3xl overflow-hidden border border-slate-100 bg-goi-petrol', photo.aspect]}>
           <img
             src={photo.src}
             width={photo.width}

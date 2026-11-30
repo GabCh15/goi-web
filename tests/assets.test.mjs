@@ -340,6 +340,7 @@ test("cada página declara og:image y twitter:image en el dominio del sitio", ()
  */
 const HOME_PHOTOS = [
   'img/equipo-completo-goi.webp',
+  'img/fachada-goi.webp',
   'img/doctor-goi.webp',
   'img/recepcion-goi.webp',
   'img/unidad-dental-goi.webp',
