@@ -118,8 +118,8 @@ const jsonLd = [physician];
         <div class="rounded-card border border-line bg-tint p-5">
           <dt class="font-semibold text-ink">Número de colegiado</dt>
           <dd class="mt-1 text-muted">
-            [DATO REAL PENDIENTE] Número y colegio profesional.
-            {/* motivo: no hay número de colegiado verificado; es un dato obligatorio en la publicidad sanitaria y no se puede deducir del nombre. */}
+            {clinic.doctor.collegiateNumber} — Colegio Oficial de Dentistas de Ciudad Real.
+            {/* Fuente: el perfil profesional del doctor en Doctoralia, que él mantiene. */}
           </dd>
         </div>
         <div class="rounded-card border border-line bg-tint p-5">
@@ -133,8 +133,8 @@ const jsonLd = [physician];
         <div class="rounded-card border border-line bg-tint p-5">
           <dt class="font-semibold text-ink">Años de experiencia</dt>
           <dd class="mt-1 text-muted">
-            [DATO REAL PENDIENTE] Años de ejercicio profesional.
-            {/* motivo: no hay fecha de inicio de actividad verificada; contar años a partir de una suposición es una afirmación falsa. */}
+            {clinic.doctor.yearsOfExperience} años de ejercicio profesional.
+            {/* Cifra declarada por el doctor en su perfil profesional. */}
           </dd>
         </div>
         <div class="rounded-card border border-line bg-tint p-5">

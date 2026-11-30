@@ -59,6 +59,16 @@ export interface ClinicDoctor {
    * (p. ej. `Orthodontic`), se sustituye aquí.
    */
   medicalSpecialty: string;
+  /**
+   * Número de colegiado. Obligatorio en la publicidad sanitaria: sin él la
+   * página del doctor no puede pasar del marcador pendiente.
+   */
+  collegiateNumber: string | null;
+  /**
+   * Años de ejercicio declarados por el propio doctor. Es una afirmación suya,
+   * no una cifra derivada de una fecha de inicio que no consta.
+   */
+  yearsOfExperience: number | null;
 }
 
 export interface Clinic {
@@ -177,5 +187,9 @@ export const clinic: Clinic = {
     name: 'Dr. Javier Martínez Balda',
     slug: 'javier-martinez-balda',
     medicalSpecialty: 'Dentistry',
+    /** Perfil profesional del doctor (Doctoralia): 13 es el colegio de Ciudad Real. */
+    collegiateNumber: '13012812',
+    /** «Con 24 años de experiencia», en su propio perfil profesional. */
+    yearsOfExperience: 24,
   },
 };

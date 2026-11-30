@@ -154,6 +154,15 @@ function medicalReviewer(site: string) {
     name: clinic.doctor.name,
     // motivo: cargo profesional no verificado; no se declara `jobTitle`.
     url: absoluteUrl(site, `/equipo/${clinic.doctor.slug}/`),
+    /* Identificador profesional: el número de colegiado es lo que permite
+       comprobar que quien firma el contenido existe y está habilitado. */
+    identifier: clinic.doctor.collegiateNumber
+      ? {
+          '@type': 'PropertyValue',
+          name: 'Número de colegiado',
+          value: clinic.doctor.collegiateNumber,
+        }
+      : null,
   });
 }
 
