@@ -1,40 +1,32 @@
 ---
 /**
- * Ambiente de consulta: tres fotografías de licencia libre, no de la clínica.
+ * Dos fotografías reales de la clínica, las únicas que existen publicadas.
  *
- * La clínica solo tenía tres imágenes propias —el equipo y dos comparativas
- * antes/después— y estaban repetidas: la del equipo aparecía tres veces en la
- * home. Ahora esa foto vive solo en el hero, y esta sección muestra el entorno
- * de una consulta dental con material de licencia libre (Pexels, licencia
- * comercial sin atribución obligatoria).
+ * Salen de su propia web (clinicadentalgoi.es, sesión de fotos de 2023), que hoy
+ * responde 500 en todas las páginas: los ficheros estáticos siguen sirviéndose,
+ * así que se descargaron de ahí y se convirtieron a WebP.
  *
- * Son imágenes de ambiente y así se declara en la propia sección: no se afirmará
- * que ese gabinete sea el de Calle Alamillo Alto 4. Cuando la clínica encargue
- * fotos reales, se reemplazan y el rótulo desaparece.
+ * Son las dos únicas imágenes propias del centro: el equipo en estudio y una
+ * doctora en un gabinete. No hay más, y por eso no se rellena con fotos de
+ * archivo: presentar el gabinete de otra clínica como propio es la misma clase
+ * de mentira que un testimonio inventado.
  *
  * Los datos de accesibilidad sí son suyos: figuran en su ficha de Google.
  */
-const ambient = [
+const photos = [
   {
-    src: '/img/ambiente-1.webp',
-    width: 1200,
-    height: 800,
-    caption: 'Radiografía en pantalla durante el diagnóstico',
-    alt: 'Consulta dental con el equipo de rayos y una radiografía panorámica en el monitor.',
+    src: '/img/gabinete-goi.webp',
+    width: 1000,
+    height: 1250,
+    caption: 'Gabinete con sillón y unidad dental',
+    alt: 'Doctora de Clínica Dental GOI con pijama quirúrgico en un gabinete de la clínica, con el sillón y la unidad dental detrás.',
   },
   {
-    src: '/img/ambiente-2.webp',
-    width: 1200,
-    height: 1800,
-    caption: 'Gabinete con sillón y luz de trabajo',
-    alt: 'Gabinete dental luminoso con sillón, lámpara de trabajo y mobiliario clínico.',
-  },
-  {
-    src: '/img/ambiente-3.webp',
-    width: 1200,
-    height: 800,
-    caption: 'Instrumental preparado para la consulta',
-    alt: 'Instrumental dental ordenado sobre un mueble de la consulta.',
+    src: '/img/equipo-estudio-goi.webp',
+    width: 1100,
+    height: 786,
+    caption: 'El equipo de la clínica',
+    alt: 'Dos miembros del equipo de Clínica Dental GOI con pijama quirúrgico, sonriendo ante un fondo turquesa.',
   },
 ];
 
@@ -49,20 +41,19 @@ const access = [
 <div>
   <div class="mb-8 max-w-2xl">
     <span class="text-xs font-bold uppercase tracking-widest text-goi-cyan-dark"
-      >Cómo es la consulta</span
+      >La clínica por dentro</span
     >
     <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-goi-petrol mt-1">
-      Precisión sin prisa, en el centro de Ciudad Real
+      Quiénes te atienden y dónde
     </h3>
     <p class="text-sm text-slate-500 mt-3">
-      El equipo trabaja en Calle Alamillo Alto, 4, con acceso sin escalones y aseo adaptado.
-      <span class="text-slate-400">Imágenes de ambiente.</span>
+      En Calle Alamillo Alto, 4, local 2, con acceso sin escalones y aseo adaptado.
     </p>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
     {
-      ambient.map((photo) => (
+      photos.map((photo) => (
         <figure class="relative rounded-3xl overflow-hidden border border-slate-100 bg-goi-petrol aspect-[4/3]">
           <img
             src={photo.src}
