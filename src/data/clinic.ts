@@ -26,7 +26,8 @@ export type Weekday =
   | 'saturday'
   | 'sunday';
 
-export type WeekHours = Record<Weekday, DayHours | null>;
+/** Cada día puede tener varios tramos (mañana y tarde) o ninguno. */
+export type WeekHours = Record<Weekday, DayHours[] | null>;
 
 /** Coordenadas geográficas de la clínica. */
 export interface GeoCoordinates {
@@ -136,22 +137,41 @@ export const clinic: Clinic = {
        Se publica el de la clínica y queda por confirmar. */
     postalCode: '13002',
   },
-  phone: '+34 687 559 836',
-  phoneTel: '+34687559836',
-  // motivo: WhatsApp no verificado.
-  whatsapp: null,
-  // motivo: email de contacto no verificado.
-  email: null,
+  /**
+   * Fijo de la clínica. Lo confirman la ficha de Google, el registro de
+   * odontólogos conveniados de la SESCAM (2022) y su propio sitio. El móvil
+   * 687 55 98 36 es el canal de WhatsApp, no el teléfono de la clínica.
+   */
+  phone: '+34 926 03 13 81',
+  phoneTel: '+34926031381',
+  whatsapp: '+34 687 55 98 36',
+  email: 'info@clinicadentalgoi.es',
   // Centroide de la calle en OpenStreetMap (way 66650277). NO es el portal
   // exacto: OSM no tiene el número 4 de esta vía, devuelve la calle entera.
   // Sirve para que el schema sitúe la clínica en la calle correcta y no en otra
   // ciudad; reemplazar por el pin exacto cuando la clínica lo confirme.
   geo: { latitude: 38.9848439, longitude: -3.9315934 },
-  // motivo: horario no confirmado por la clínica.
-  hours: null,
+  /**
+   * Horario de la ficha de Google, confirmado también por el directorio de
+   * Páginas Amarillas y por su sitio: lunes a jueves partido con cierre a las
+   * 21:00, viernes continuo hasta las 17:00, sábado de 10:00 a 14:00 y domingo
+   * cerrado.
+   */
+  hours: {
+    monday: [{ opens: '09:00', closes: '14:00' }, { opens: '16:00', closes: '21:00' }],
+    tuesday: [{ opens: '09:00', closes: '14:00' }, { opens: '16:00', closes: '21:00' }],
+    wednesday: [{ opens: '09:00', closes: '14:00' }, { opens: '16:00', closes: '21:00' }],
+    thursday: [{ opens: '09:00', closes: '14:00' }, { opens: '16:00', closes: '21:00' }],
+    friday: [{ opens: '09:00', closes: '17:00' }],
+    saturday: [{ opens: '10:00', closes: '14:00' }],
+    sunday: null,
+  },
   areaServed: ['Ciudad Real'],
-  // motivo: no hay perfiles sociales ni ficha de empresa verificados.
-  sameAs: null,
+  /** Perfiles públicos de la clínica y del doctor, para el `sameAs` del schema. */
+  sameAs: [
+    'https://www.clinicadentalgoi.es/',
+    'https://www.doctoralia.es/perfil/javier-martinez-balda',
+  ],
   medicalSpecialty: 'Dentistry',
   doctor: {
     name: 'Dr. Javier Martínez Balda',

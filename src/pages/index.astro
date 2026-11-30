@@ -101,13 +101,12 @@ const philosophy = [
   },
 ];
 
-/** Horario de atención que publica la referencia (confirmado por la clínica). */
+/** Horario de la clínica, con los tramos de su ficha de Google. */
 const hours = [
-  { day: 'Lunes', time: '09:00–14:00 · 16:00–20:00' },
-  { day: 'Martes y Jueves', time: '09:00–14:00 · 16:00–21:00' },
-  { day: 'Miércoles', time: '09:00–14:00 · 15:00–20:00' },
+  { day: 'Lunes a Jueves', time: '09:00–14:00 · 16:00–21:00' },
   { day: 'Viernes', time: '09:00–17:00 (Horario continuo)' },
   { day: 'Sábados', time: '10:00–14:00' },
+  { day: 'Domingos', time: 'Cerrado' },
 ];
 
 const legalLinks = ['Aviso Legal', 'Política de Privacidad', 'Política de Cookies'];
@@ -311,7 +310,7 @@ const jsonLd = [generateDentistSchema(site.href)];
                   Egresado en Odontología por la <strong>Universidad Central de Venezuela</strong> y
                   homologado en España, el Dr. Javier Martínez Balda lidera el proyecto <strong
                     >GOI (Grupo Odontológico Integral)</strong
-                  > en Ciudad Real con más de diez años de trayectoria clínica dedicada a la
+                  > en Ciudad Real con más de veinte años de trayectoria clínica dedicada a la
                   rehabilitación oral compleja, implantología avanzada, prostodoncia y estética
                   dental.
                 </p>
@@ -469,7 +468,7 @@ const jsonLd = [generateDentistSchema(site.href)];
                   <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
                     {
                       hours.map((slot, index) => {
-                        const isSaturday = index === hours.length - 1;
+                        const isSaturday = slot.day === 'Sábados';
                         return (
                           <li
                             class:list={[

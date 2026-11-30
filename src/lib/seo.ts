@@ -240,15 +240,19 @@ export function generateDentistSchema(
   site: string,
   clinicData: Clinic = clinic,
 ): JsonLdSchema {
+  /* Un día con dos tramos (mañana y tarde) produce dos especificaciones, que es
+     como schema.org representa un horario partido. */
   const openingHoursSpecification = clinicData.hours
-    ? (Object.entries(clinicData.hours) as [Weekday, { opens: string; closes: string } | null][])
-        .filter(([, day]) => day !== null)
-        .map(([day, hours]) => ({
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: SCHEMA_DAYS[day],
-          opens: hours!.opens,
-          closes: hours!.closes,
-        }))
+    ? (Object.entries(clinicData.hours) as [Weekday, { opens: string; closes: string }[] | null][])
+        .filter(([, ranges]) => ranges !== null)
+        .flatMap(([day, ranges]) =>
+          ranges!.map((range) => ({
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: SCHEMA_DAYS[day],
+            opens: range.opens,
+            closes: range.closes,
+          })),
+        )
     : null;
 
   return withoutUnknown({
