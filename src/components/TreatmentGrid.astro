@@ -1,6 +1,6 @@
 ---
 /**
- * Bloque de tratamientos de la home: filtros por área y ficha de detalle.
+ * Bloque de tratamientos de la home: seis tarjetas y ficha de detalle.
  *
  * Los seis tratamientos son los de la referencia del cliente, con su copy
  * literal y sus categorías (rehabilitación / estética / salud). La referencia
@@ -42,7 +42,7 @@ const TREATMENTS: Treatment[] = [
     shortDesc:
       'Recupera tus dientes fijos con cirugía guiada por escáner 3D CBCT y posibilidad de dientes provisionales en el mismo día.',
     fullDesc:
-      'Planificamos cada implante de forma tridimensional mediante tomografía computerizada CBCT para garantizar la máxima precisión y una recuperación rápida y mínimamente invasiva, dirigida por el Dr. Javier Martínez Balda.',
+      'Planificamos cada implante de forma tridimensional mediante tomografía computerizada CBCT para planificar con precisión una recuperación rápida y mínimamente invasiva, dirigida por el Dr. Javier Martínez Balda.',
     benefits: [
       'Diagnóstico 3D CBCT de alta precisión y baja radiación.',
       'Implantes biocompatibles de gama alta con garantía.',
@@ -63,7 +63,7 @@ const TREATMENTS: Treatment[] = [
       'Contar con laboratorio protésico propio con tecnología CAD-CAM nos permite controlar cada detalle estético y funcional, logrando ajustes micrométricos y reduciendo drásticamente los tiempos de entrega.',
     benefits: [
       'Escaneado intraoral digital sin pastas incómodas.',
-      'Ajuste perfecto y estética natural en circonio y disilicato de litio.',
+      'Ajuste preciso y estética natural en circonio y disilicato de litio.',
       'Comunicación directa inmediata entre el odontólogo y el técnico protésico.',
     ],
     selectValue: 'Prótesis y Laboratorio CAD-CAM',
@@ -146,13 +146,6 @@ const TREATMENTS: Treatment[] = [
 
 const WHATSAPP_HREF = 'https://wa.me/34687559836';
 
-/** Filtros de la referencia. El primero cuenta los tratamientos publicados. */
-const FILTERS = [
-  { id: 'all', label: `Todos (${TREATMENTS.length})`, active: true },
-  { id: 'rehabilitacion', label: 'Implantes y Prótesis', active: false },
-  { id: 'estetica', label: 'Estética y Ortodoncia', active: false },
-  { id: 'salud', label: 'Salud y Bienestar', active: false },
-];
 ---
 
 <section id="tratamientos" class="py-16 lg:py-24 bg-goi-surface">
@@ -167,31 +160,6 @@ const FILTERS = [
         <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-goi-petrol">
           Soluciones integrales para cada etapa de tu vida
         </h2>
-      </div>
-
-      <div
-        class="flex flex-wrap gap-2"
-        id="treatment-filters"
-        role="group"
-        aria-label="Filtrar tratamientos por área"
-      >
-        {
-          FILTERS.map((filter) => (
-            <button
-              type="button"
-              data-filter={filter.id}
-              aria-pressed={filter.active ? 'true' : 'false'}
-              class:list={[
-                'filter-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all',
-                filter.active
-                  ? 'active bg-goi-petrol text-white shadow-sm'
-                  : 'bg-white text-goi-petrol hover:bg-goi-cyan-light',
-              ]}
-            >
-              {filter.label}
-            </button>
-          ))
-        }
       </div>
     </div>
 

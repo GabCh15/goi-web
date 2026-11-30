@@ -1,18 +1,16 @@
 ---
 /**
- * Recorrido visual de la clínica: tres pestañas y un visor.
+ * Recorrido visual de la clínica: tres fotografías propias, todas visibles.
  *
  * La referencia traía cuatro espacios (fachada, recepción, gabinetes y
- * laboratorio) con fotografías de stock. La clínica solo tiene tres fotos
- * propias —el equipo en la consulta y dos comparativas antes/después—, así que
- * las pestañas son esas tres y sus títulos y descripciones dicen lo que se ve
- * en cada imagen. Ni stock ni placeholders.
+ * laboratorio) con fotografías de stock y un visor con pestañas. La clínica
+ * solo tiene tres fotos propias —el equipo en la consulta y dos comparativas
+ * antes/después—, así que ni hay stock ni placeholders, y un visor con pestañas
+ * para tres imágenes era más interacción que contenido: ahora se ven las tres a
+ * la vez, cada una con su `alt` y su rótulo.
  *
  * Medidas: los `width`/`height` de cada `<img>` son los del fichero
- * (`equipo-goi.webp` 1448×1086; las comparativas 1536×1024). Las tres imágenes
- * viven en el HTML (una visible, dos `hidden`) para que cada una declare su
- * `alt` y su caja; el script de la página cambia cuál se ve y rellena el pie
- * del visor con los `data-*` de la pestaña pulsada.
+ * (`equipo-goi.webp` 1448×1086; las comparativas 1536×1024).
  */
 const facilities = [
   {
@@ -42,9 +40,9 @@ const facilities = [
     width: 1536,
     height: 1024,
     /**
-     * Las comparativas llevan los rótulos «Antes»/«Despues» pegados al borde
-     * inferior: recortarlas con `object-cover` los cortaría, así que se ven
-     * enteras sobre el fondo petróleo del visor.
+     * Las comparativas llevan los rótulos «Antes»/«Despues» pegados al borde:
+     * recortarlas con `object-cover` los cortaría, así que se ven enteras sobre
+     * el fondo petróleo de la tarjeta.
      */
     fit: 'object-contain',
     alt:
@@ -70,86 +68,37 @@ const facilities = [
 ---
 
 <div>
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-    <div>
-      <span class="text-xs font-bold uppercase tracking-widest text-goi-cyan-dark">Nuestras Instalaciones</span>
-      <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-goi-petrol mt-1">
-        Conoce nuestra clínica en Calle Alamillo Alto, 4
-      </h3>
-    </div>
-    <p class="text-sm text-slate-500 max-w-md">
-      Elige cada pestaña para ver al equipo en la consulta y dos comparativas de casos de la
-      clínica.
+  <div class="mb-8 max-w-2xl">
+    <span class="text-xs font-bold uppercase tracking-widest text-goi-cyan-dark"
+      >Nuestras Instalaciones</span
+    >
+    <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-goi-petrol mt-1">
+      Conoce nuestra clínica en Calle Alamillo Alto, 4
+    </h3>
+    <p class="text-sm text-slate-500 mt-3">
+      El equipo en la consulta y dos comparativas de casos tratados aquí. Todas las imágenes son
+      de la clínica, no de archivo.
     </p>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-    <div class="lg:col-span-4 flex flex-col gap-3" id="facility-tabs">
-      {
-        facilities.map((facility, index) => (
-          <button
-            type="button"
-            data-facility={index}
-            data-badge={facility.badge}
-            data-title={facility.title}
-            data-desc={facility.desc}
-            aria-pressed={index === 0 ? 'true' : 'false'}
-            class:list={[
-              'facility-tab text-left p-5 rounded-2xl border-2 transition-all',
-              index === 0
-                ? 'active border-goi-cyan-dark bg-goi-cyan-light/40'
-                : 'border-slate-100 bg-goi-surface hover:border-goi-cyan/50',
-            ]}
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-display font-bold text-base text-goi-petrol">{facility.tabTitle}</span>
-              <span
-                class:list={[
-                  'w-2.5 h-2.5 rounded-full',
-                  index === 0 ? 'bg-goi-cyan-dark' : 'bg-slate-300',
-                ]}
-              />
-            </div>
-            <p class="text-xs text-slate-600">{facility.tabDesc}</p>
-          </button>
-        ))
-      }
-    </div>
-
-    <div
-      class="lg:col-span-8 relative rounded-3xl overflow-hidden shadow-lg border border-slate-100 min-h-[340px] sm:min-h-[420px] bg-goi-petrol"
-    >
-      {
-        facilities.map((facility, index) => (
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+    {
+      facilities.map((facility) => (
+        <figure class="relative rounded-3xl overflow-hidden border border-slate-100 bg-goi-petrol aspect-[4/3]">
           <img
-            data-facility-image={index}
             src={facility.src}
             width={facility.width}
             height={facility.height}
             alt={facility.alt}
-            loading={index === 0 ? 'eager' : 'lazy'}
+            loading="lazy"
             decoding="async"
-            hidden={index !== 0}
-            class:list={['absolute inset-0 w-full h-full transition-opacity duration-500', facility.fit]}
+            class:list={['w-full h-full', facility.fit]}
           />
-        ))
-      }
-      <div class="absolute inset-0 bg-gradient-to-t from-goi-petrol/90 via-goi-petrol/25 to-transparent">
-      </div>
-      <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8 text-white">
-        <span
-          id="facility-badge"
-          class="inline-block bg-goi-cyan-dark text-white text-xs font-bold px-3 py-1 rounded-full mb-2"
-        >
-          {facilities[0].badge}
-        </span>
-        <h4 id="facility-title" class="font-display font-bold text-xl sm:text-2xl mb-2">
-          {facilities[0].title}
-        </h4>
-        <p id="facility-desc" class="text-sm sm:text-base text-slate-200 max-w-2xl">
-          {facilities[0].desc}
-        </p>
-      </div>
-    </div>
+          <figcaption class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-goi-petrol/95 via-goi-petrol/60 to-transparent text-white">
+            <p class="font-display font-bold text-sm leading-snug">{facility.title}</p>
+          </figcaption>
+        </figure>
+      ))
+    }
   </div>
 </div>

@@ -1,7 +1,9 @@
 ---
 /**
  * Reseñas de Google de la home, tal como las publica la referencia: la nota
- * media con su recuento («5.0 en Google», «+320 reseñas reales») y las tres
+ * media con su nota («5,0 en Google») y las tres reseñas reales de la landing de
+ * la clínica, sin apellidos y sin recuento de reseñas: el número de reseñas no
+ * está verificado y no se publica.
  * tarjetas con nombre, especialidad y cita textual. Los datos los confirmó la
  * clínica, así que no se suavizan ni se redondean aquí.
  *
@@ -85,7 +87,7 @@ const reviews = [
             </div>
           </div>
           <p class="text-sm text-slate-600 font-medium">
-            Excelente · Basado en <strong>+320 reseñas reales</strong> de pacientes en Ciudad Real
+            Excelente · Reseñas de pacientes en Ciudad Real
           </p>
         </div>
       </div>
@@ -117,7 +119,7 @@ const reviews = [
                   </div>
                   <div>
                     <h4 class="font-display font-bold text-sm text-goi-petrol">{review.author}</h4>
-                    <p class="text-xs text-slate-400">Reseña verificada en Google</p>
+                    <p class="text-xs text-slate-400">Reseña en Google</p>
                   </div>
                 </div>
                 <span class:list={['text-xs font-bold px-2.5 py-1 rounded-full', review.tagClass]}>

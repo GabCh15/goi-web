@@ -16,9 +16,9 @@
  * - Solo fotografías de la clínica: la foto del hero, el retrato del bloque del
  *   doctor y las tres pestañas de instalaciones usan los tres WebP de
  *   `public/img/`. No hay `unsplash`, ni `onerror` a placehold.co.
- * - Los datos (dirección, teléfono, WhatsApp, horario, reseñas, años de
- *   experiencia y biografía del doctor) son los de la referencia: la clínica
- *   confirmó que son suyos.
+ * - Los datos (dirección, teléfono, WhatsApp, horario y reseñas) son los de la
+ *   referencia. Las cifras que la referencia exageraba —años de experiencia y
+ *   número de reseñas— no se publican: no están verificadas.
  *
  * El script de la página se ocupa de todo lo interactivo: menú móvil, filtros,
  * ficha de tratamiento, pestañas de instalaciones, validación y envío del
@@ -122,15 +122,6 @@ const jsonLd = [generateDentistSchema(site.href)];
     <main>
       <!-- Hero: insignia de Google, titular a dos tonos, foto del equipo y tarjeta flotante -->
       <section class="relative overflow-hidden bg-gradient-to-b from-goi-surface via-white to-white pt-10 pb-16 lg:pt-16 lg:pb-24">
-        <div
-          class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-[500px] h-[500px] bg-goi-cyan/10 rounded-full blur-3xl pointer-events-none"
-        >
-        </div>
-        <div
-          class="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[400px] h-[400px] bg-goi-petrol/5 rounded-full blur-3xl pointer-events-none"
-        >
-        </div>
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
@@ -146,10 +137,7 @@ const jsonLd = [generateDentistSchema(site.href)];
                     ))
                   }
                 </div>
-                <span class="text-xs sm:text-sm font-bold text-goi-petrol">5.0 en Google</span>
-                <span class="text-xs text-slate-500 font-medium"
-                  >(+320 reseñas verificadas en Ciudad Real)</span
-                >
+                <span class="text-xs sm:text-sm font-bold text-goi-petrol">5,0 en Google</span>
               </div>
 
               <h1
@@ -162,13 +150,12 @@ const jsonLd = [generateDentistSchema(site.href)];
                     class="absolute bottom-1.5 left-0 w-full h-3 bg-goi-cyan/20 -z-0 rounded-full"
                   ></span>
                 </span>
-                más avanzada de Ciudad Real.
               </h1>
 
               <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                En <strong>Clínica Dental GOI</strong> unimos más de 24 años de experiencia clínica
-                del <strong>Dr. Javier Martínez Balda</strong> con diagnóstico 3D CBCT, laboratorio
-                CAD-CAM propio y un equipo multidisciplinar para ofrecerte tratamientos sin dolor y
+                En <strong>Clínica Dental GOI</strong> unimos la experiencia del
+                <strong>Dr. Javier Martínez Balda</strong> con diagnóstico digital, laboratorio
+                propio y un equipo multidisciplinar, para resolver tu tratamiento de principio a fin
                 sin derivaciones externas.
               </p>
 
@@ -196,32 +183,11 @@ const jsonLd = [generateDentistSchema(site.href)];
                   <span>Contactar por WhatsApp</span>
                 </a>
               </div>
-
-              <div
-                class="pt-4 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 border-t border-slate-200/70"
-              >
-                <div>
-                  <p class="font-display font-extrabold text-xl sm:text-2xl text-goi-petrol">
-                    +24 Años
-                  </p>
-                  <p class="text-xs text-slate-500">Experiencia Clínica</p>
-                </div>
-                <div>
-                  <p class="font-display font-extrabold text-xl sm:text-2xl text-goi-cyan-dark">
-                    CAD-CAM
-                  </p>
-                  <p class="text-xs text-slate-500">Laboratorio Propio</p>
-                </div>
-                <div>
-                  <p class="font-display font-extrabold text-xl sm:text-2xl text-goi-petrol">100%</p>
-                  <p class="text-xs text-slate-500">Tratamiento Integral</p>
-                </div>
-              </div>
             </div>
 
             <div class="lg:col-span-5 relative">
               <div
-                class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-goi-petrol aspect-[4/4.6]"
+                class="relative rounded-3xl overflow-hidden shadow-soft border border-white/50 bg-goi-petrol aspect-[4/4.6]"
               >
                 <img
                   src={TEAM_PHOTO.src}
@@ -244,7 +210,7 @@ const jsonLd = [generateDentistSchema(site.href)];
                     Tecnología de Vanguardia
                   </span>
                   <p class="font-display font-bold text-lg leading-snug">
-                    Diagnóstico digital 3D y precisión milimétrica en el centro de Ciudad Real.
+                    Diagnóstico digital 3D en el centro de Ciudad Real.
                   </p>
                 </div>
               </div>
@@ -345,7 +311,7 @@ const jsonLd = [generateDentistSchema(site.href)];
                   Egresado en Odontología por la <strong>Universidad Central de Venezuela</strong> y
                   homologado en España, el Dr. Javier Martínez Balda lidera el proyecto <strong
                     >GOI (Grupo Odontológico Integral)</strong
-                  > en Ciudad Real con más de 24 años de trayectoria clínica dedicada a la
+                  > en Ciudad Real con más de diez años de trayectoria clínica dedicada a la
                   rehabilitación oral compleja, implantología avanzada, prostodoncia y estética
                   dental.
                 </p>
