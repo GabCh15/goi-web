@@ -6,27 +6,33 @@
  * responde 500 en todas las páginas: los ficheros estáticos siguen sirviéndose,
  * así que se descargaron de ahí y se convirtieron a WebP.
  *
- * Son las dos únicas imágenes propias del centro: el equipo en estudio y una
- * doctora en un gabinete. No hay más, y por eso no se rellena con fotos de
- * archivo: presentar el gabinete de otra clínica como propio es la misma clase
- * de mentira que un testimonio inventado.
+ * Proceden de la sesión de fotos de la clínica, cedidas por ella en una carpeta
+ * de Drive: equipo, recepción, gabinetes e instrumental. Nada de archivo: todo
+ * lo que se ve aquí existe en Calle Alamillo Alto, 4.
  *
  * Los datos de accesibilidad sí son suyos: figuran en su ficha de Google.
  */
 const photos = [
   {
-    src: '/img/gabinete-goi.webp',
-    width: 1000,
-    height: 1250,
-    caption: 'Gabinete con sillón y unidad dental',
-    alt: 'Doctora de Clínica Dental GOI con pijama quirúrgico en un gabinete de la clínica, con el sillón y la unidad dental detrás.',
+    src: '/img/recepcion-goi.webp',
+    width: 1200,
+    height: 1800,
+    caption: 'Recepción y planificación',
+    alt: 'Miembro del equipo de Clínica Dental GOI atendiendo en el mostrador de recepción de la clínica.',
   },
   {
-    src: '/img/equipo-estudio-goi.webp',
-    width: 1100,
-    height: 786,
-    caption: 'El equipo de la clínica',
-    alt: 'Dos miembros del equipo de Clínica Dental GOI con pijama quirúrgico, sonriendo ante un fondo turquesa.',
+    src: '/img/unidad-dental-goi.webp',
+    width: 1200,
+    height: 800,
+    caption: 'Unidad dental y equipamiento',
+    alt: 'Detalle de la unidad dental y el equipamiento de uno de los gabinetes de la clínica.',
+  },
+  {
+    src: '/img/instrumental-goi.webp',
+    width: 1200,
+    height: 1800,
+    caption: 'Instrumental preparado',
+    alt: 'Miembro del equipo con guantes preparando el instrumental dental antes de la consulta.',
   },
 ];
 
@@ -51,7 +57,7 @@ const access = [
     </p>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
     {
       photos.map((photo) => (
         <figure class="relative rounded-3xl overflow-hidden border border-slate-100 bg-goi-petrol aspect-[4/3]">
