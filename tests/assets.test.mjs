@@ -329,8 +329,10 @@ test("cada página declara og:image y twitter:image en el dominio del sitio", ()
 // ── Fotografías clínicas de la home ──────────────────────────────────────────
 
 /**
- * Las tres fotografías que trae la home desde el material de la clínica: el
- * equipo en la consulta y dos comparativas antes/después.
+ * Las fotografías que monta la home: la del equipo, que es la única imagen real
+ * de la clínica, y tres de ambiente con licencia libre (Pexels) para la sección
+ * de la consulta. Las dos comparativas antes/después se retiraron en noviembre
+ * de 2026 junto con sus ficheros.
  *
  * Se listan aquí (y no se descubren del HTML) porque la lista es el contrato: si
  * la home deja de usar una, este suite tiene que decirlo en vez de encogerse en
@@ -338,8 +340,9 @@ test("cada página declara og:image y twitter:image en el dominio del sitio", ()
  */
 const HOME_PHOTOS = [
   'img/equipo-goi.webp',
-  'img/antes-despues-1.webp',
-  'img/antes-despues-3.webp',
+  'img/ambiente-1.webp',
+  'img/ambiente-2.webp',
+  'img/ambiente-3.webp',
 ];
 
 /**

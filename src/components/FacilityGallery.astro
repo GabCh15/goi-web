@@ -1,104 +1,94 @@
 ---
 /**
- * Recorrido visual de la clínica: tres fotografías propias, todas visibles.
+ * Ambiente de consulta: tres fotografías de licencia libre, no de la clínica.
  *
- * La referencia traía cuatro espacios (fachada, recepción, gabinetes y
- * laboratorio) con fotografías de stock y un visor con pestañas. La clínica
- * solo tiene tres fotos propias —el equipo en la consulta y dos comparativas
- * antes/después—, así que ni hay stock ni placeholders, y un visor con pestañas
- * para tres imágenes era más interacción que contenido: ahora se ven las tres a
- * la vez, cada una con su `alt` y su rótulo.
+ * La clínica solo tenía tres imágenes propias —el equipo y dos comparativas
+ * antes/después— y estaban repetidas: la del equipo aparecía tres veces en la
+ * home. Ahora esa foto vive solo en el hero, y esta sección muestra el entorno
+ * de una consulta dental con material de licencia libre (Pexels, licencia
+ * comercial sin atribución obligatoria).
  *
- * Medidas: los `width`/`height` de cada `<img>` son los del fichero
- * (`equipo-goi.webp` 1448×1086; las comparativas 1536×1024).
+ * Son imágenes de ambiente y así se declara en la propia sección: no se afirmará
+ * que ese gabinete sea el de Calle Alamillo Alto 4. Cuando la clínica encargue
+ * fotos reales, se reemplazan y el rótulo desaparece.
+ *
+ * Los datos de accesibilidad sí son suyos: figuran en su ficha de Google.
  */
-const facilities = [
+const ambient = [
   {
-    badge: 'Quiénes te atienden',
-    tabTitle: '01. El equipo de la clínica',
-    tabDesc: 'Dos miembros del equipo, en la consulta.',
-    title: 'Dos miembros del equipo en la consulta',
-    desc:
-      'Dos dentistas de Clínica Dental GOI, con pijama quirúrgico, en la consulta de Calle Alamillo Alto, 4; al fondo se ven el equipo dental y una radiografía panorámica.',
-    src: '/img/equipo-goi.webp',
-    width: 1448,
-    height: 1086,
-    /** La foto del equipo llena la caja: no tiene bordes con información. */
-    fit: 'object-cover object-center',
-    alt:
-      'Dos miembros del equipo de Clínica Dental GOI sonriendo en la consulta, con pijama ' +
-      'quirúrgico azul; detrás se ven una radiografía panorámica y el equipo dental.',
+    src: '/img/ambiente-1.webp',
+    width: 1200,
+    height: 800,
+    caption: 'Radiografía en pantalla durante el diagnóstico',
+    alt: 'Consulta dental con el equipo de rayos y una radiografía panorámica en el monitor.',
   },
   {
-    badge: 'Comparativa antes / después · Caso 1',
-    tabTitle: '02. Antes y después · Caso 1',
-    tabDesc: 'Comparativa de un caso de la clínica.',
-    title: 'Comparativa de antes y después (caso 1)',
-    desc:
-      'Dos retratos de la misma paciente sonriendo, con la imagen rotulada «Antes» a la izquierda y la rotulada «Despues» a la derecha.',
-    src: '/img/antes-despues-1.webp',
-    width: 1536,
-    height: 1024,
-    /**
-     * Las comparativas llevan los rótulos «Antes»/«Despues» pegados al borde:
-     * recortarlas con `object-cover` los cortaría, así que se ven enteras sobre
-     * el fondo petróleo de la tarjeta.
-     */
-    fit: 'object-contain',
-    alt:
-      'Comparativa antes y después de un caso de la clínica: dos retratos de frente de la ' +
-      'misma paciente sonriendo, con los rótulos «Antes» y «Despues».',
+    src: '/img/ambiente-2.webp',
+    width: 1200,
+    height: 1800,
+    caption: 'Gabinete con sillón y luz de trabajo',
+    alt: 'Gabinete dental luminoso con sillón, lámpara de trabajo y mobiliario clínico.',
   },
   {
-    badge: 'Comparativa antes / después · Caso 2',
-    tabTitle: '03. Antes y después · Caso 2',
-    tabDesc: 'Segunda comparativa de un caso de la clínica.',
-    title: 'Comparativa de antes y después (caso 2)',
-    desc:
-      'Dos retratos de la misma paciente sonriendo, con la imagen rotulada «Antes» a la izquierda y la rotulada «Despues» a la derecha.',
-    src: '/img/antes-despues-3.webp',
-    width: 1536,
-    height: 1024,
-    fit: 'object-contain',
-    alt:
-      'Comparativa antes y después de un caso de la clínica: dos retratos de frente de la ' +
-      'misma paciente sonriendo, con los rótulos «Antes» y «Despues».',
+    src: '/img/ambiente-3.webp',
+    width: 1200,
+    height: 800,
+    caption: 'Instrumental preparado para la consulta',
+    alt: 'Instrumental dental ordenado sobre un mueble de la consulta.',
   },
+];
+
+/** Datos declarados en la ficha de Google de la clínica. */
+const access = [
+  'Acceso para sillas de ruedas',
+  'Aseo adaptado para sillas de ruedas',
+  'Asientos adaptados',
 ];
 ---
 
 <div>
   <div class="mb-8 max-w-2xl">
     <span class="text-xs font-bold uppercase tracking-widest text-goi-cyan-dark"
-      >Nuestras Instalaciones</span
+      >Cómo es la consulta</span
     >
     <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-goi-petrol mt-1">
-      Conoce nuestra clínica en Calle Alamillo Alto, 4
+      Precisión sin prisa, en el centro de Ciudad Real
     </h3>
     <p class="text-sm text-slate-500 mt-3">
-      El equipo en la consulta y dos comparativas de casos tratados aquí. Todas las imágenes son
-      de la clínica, no de archivo.
+      El equipo trabaja en Calle Alamillo Alto, 4, con acceso sin escalones y aseo adaptado.
+      <span class="text-slate-400">Imágenes de ambiente.</span>
     </p>
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
     {
-      facilities.map((facility) => (
+      ambient.map((photo) => (
         <figure class="relative rounded-3xl overflow-hidden border border-slate-100 bg-goi-petrol aspect-[4/3]">
           <img
-            src={facility.src}
-            width={facility.width}
-            height={facility.height}
-            alt={facility.alt}
+            src={photo.src}
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
             loading="lazy"
             decoding="async"
-            class:list={['w-full h-full', facility.fit]}
+            class="w-full h-full object-cover object-center"
           />
           <figcaption class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-goi-petrol/95 via-goi-petrol/60 to-transparent text-white">
-            <p class="font-display font-bold text-sm leading-snug">{facility.title}</p>
+            <p class="font-display font-bold text-sm leading-snug">{photo.caption}</p>
           </figcaption>
         </figure>
       ))
     }
   </div>
+
+  <ul class="mt-6 flex flex-wrap gap-2">
+    {
+      access.map((item) => (
+        <li class="inline-flex items-center gap-2 rounded-full border border-line bg-tint px-3.5 py-1.5 text-xs font-semibold text-muted">
+          <span class="h-1.5 w-1.5 rounded-full bg-field" aria-hidden="true" />
+          {item}
+        </li>
+      ))
+    }
+  </ul>
 </div>
