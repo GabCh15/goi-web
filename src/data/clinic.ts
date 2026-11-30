@@ -210,6 +210,8 @@ export const clinic: Clinic = {
   team: [
     { name: 'Patricia Gómez Lleras', role: 'Directora clínica · planificación de tratamientos' },
     { name: 'Celia Sepúlveda Bolaños', role: 'Higienista bucodental' },
-    { name: 'Ángeles Parrilla Corrales', role: 'Auxiliar de clínica dental' },
+    /* Vicky sustituye a Ángeles Parrilla Corrales, que ya no está en el equipo.
+       El puesto está pendiente de confirmar: no se le atribuye uno que no conste. */
+    { name: 'Vicky Salcedo', role: 'Equipo de clínica dental' },
   ],
 };
