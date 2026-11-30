@@ -131,7 +131,10 @@ export const clinic: Clinic = {
     // Provincia del registro de OpenStreetMap para esta calle (ISO3166-2 ES-CR).
     province: 'Ciudad Real',
     // Código postal del registro de OpenStreetMap para esta calle.
-    postalCode: '13001',
+    /* El material de la clínica usa 13002 en las cuatro menciones de su
+       dirección; OpenStreetMap devuelve 13001 para el centroide de la calle.
+       Se publica el de la clínica y queda por confirmar. */
+    postalCode: '13002',
   },
   phone: '+34 687 559 836',
   phoneTel: '+34687559836',
