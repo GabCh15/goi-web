@@ -6,10 +6,13 @@
  * puede cambiar sin romper el `reviewedBy` de todas las páginas de servicio. El
  * `@id` lo pone la fábrica; aquí solo se publica el nodo que lo define.
  *
- * Datos personales: nombre y marca (`Grupo Odontológico Integral`) están
- * verificados en `src/data/clinic.ts`. El número de colegiado, la titulación y
- * los años de ejercicio no lo están: aparecen como `[DATO REAL PENDIENTE]` con
- * su motivo. Un currículo inventado en una web sanitaria es publicidad engañosa.
+ * Datos verificados: nombre, marca, número de colegiado, años de ejercicio y
+ * áreas de práctica (su perfil profesional), y el título de experto en
+ * Implantoprótesis y Estética Dental (declaración de la clínica).
+ *
+ * Lo único que sigue pendiente es la universidad y el año de licenciatura: solo
+ * aparecen en el material de referencia del cliente, no en un documento. Quando
+ * la clínica aporte el título y la homologación, se completan esas dos líneas. Un currículo inventado en una web sanitaria es publicidad engañosa.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
@@ -125,9 +128,18 @@ const jsonLd = [physician];
         <div class="rounded-card border border-line bg-tint p-5">
           <dt class="font-semibold text-ink">Titulación y formación</dt>
           <dd class="mt-1 text-muted">
-            [DATO REAL PENDIENTE] Universidad, año de licenciatura y formación
-            posgraduada.
-            {/* motivo: `clinic.doctor` no guarda titulación; ningún documento de la clínica la acredita todavía. */}
+            <ul class="mt-1 space-y-1.5">
+              <li>
+                Licenciado en Odontología — <strong>universidad y año pendientes</strong>
+                {/* motivo: solo consta en el material de referencia del cliente; falta el título o el expediente. */}
+              </li>
+              <li>
+                Homologación en España — <strong>fecha pendiente</strong>
+                {/* motivo: se publicará el número y la fecha del Ministerio cuando la clínica los aporte. */}
+              </li>
+              <li>Experto en Implantoprótesis y Estética Dental — así lo declara la clínica.</li>
+              <li>Formación continua en estética dental, endodoncia y prótesis.</li>
+            </ul>
           </dd>
         </div>
         <div class="rounded-card border border-line bg-tint p-5">
@@ -140,9 +152,10 @@ const jsonLd = [physician];
         <div class="rounded-card border border-line bg-tint p-5">
           <dt class="font-semibold text-ink">Áreas de práctica declaradas</dt>
           <dd class="mt-1 text-muted">
-            [DATO REAL PENDIENTE] Especialidades o áreas de práctica confirmadas
-            por el doctor.
-            {/* motivo: en `clinic.doctor.medicalSpecialty` solo consta `Dentistry`, la clasificación genérica de una clínica dental; no es una especialidad declarada. */}
+            Implantología, prostodoncia, estética dental y endodoncia.
+            {/* Fuente: su propio perfil profesional, que él mantiene actualizado.
+                No se declara ninguna «especialidad» oficial: en España es un
+                título regulado y no consta que la tenga. */}
           </dd>
         </div>
       </dl>
