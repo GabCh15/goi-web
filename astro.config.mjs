@@ -7,12 +7,11 @@ import tailwind from '@tailwindcss/vite';
 // TODO(dominio): este es el ÚNICO lugar del repo donde vive el dominio.
 // Toda canónica, entrada del sitemap, URL de Open Graph y destino de
 // `public/_redirects` se deriva de este valor.
-// Hoy es el SUBDOMINIO DE PRUEBA: el sitio se expone ahí sólo para revisión,
-// sin indexar (ver `src/lib/indexing.ts` y el README, «Exposición temporal sin
-// indexar»). Al confirmar el dominio real de producción se cambia acá; es el
-// único sitio donde se escribe el dominio, y los tests fallan si el build
-// anuncia otro.
-export const SITE = 'https://prueba-goi-seo.publiparadentistas.com';
+// El dominio real de producción. Sigue SIN indexar mientras `TEMPORARY_NOINDEX`
+// esté en true (ver `src/lib/indexing.ts` y el README, «Exposición temporal sin
+// indexar»); el host de prueba sirve este mismo build. Es el único sitio donde
+// se escribe el dominio, y los tests fallan si el build anuncia otro.
+export const SITE = 'https://clinicadentalgoi.es';
 
 // https://astro.build/config
 export default defineConfig({
